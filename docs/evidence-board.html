@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>INVESTIGATION BOARD // RED-STRING WEB</title>
+<style>
+  :root {
+    --bg: #15120f;
+    --cork-dark: #201812;
+    --cork-light: #2c2118;
+    --paper: #efe6d1;
+    --paper-alt: #f5eedc;
+    --ink: #1b1713;
+    --ink-muted: #5a4f41;
+    --red: #d92626;
+    --red-bright: #ff3b3b;
+    --pin-gold: #e0a93b;
+    --accent-ancient: #a67c52;
+    --accent-societies: #9c2b2b;
+    --accent-intel: #2d5a7b;
+    --accent-mind: #6e3b7a;
+    --accent-geopolitics: #3c6e47;
+    --accent-tech: #2a7878;
+    --accent-modern: #b85d19;
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: "Courier New", Courier, monospace;
+    color: #efe6d1;
+  }
+
+  /* Viewport & corkboard surface */
+  #viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    cursor: grab;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(72, 52, 34, 0.35) 0%, rgba(16, 12, 9, 0.92) 85%),
+      repeating-linear-gradient(45deg, rgba(255,220,170,0.015) 0px, rgba(255,220,170,0.015) 2px, transparent 2px, transparent 6px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 7px),
+      linear-gradient(180deg, #211912 0%, #17110c 100%);
+  }
+  #viewport.dragging { cursor: grabbing; }
+
+  /* Subtle spotlight following mouse */
+  #spotlight {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: radial-gradient(circle 420px at var(--mx, 50%) var(--my, 50%), rgba(255, 226, 168, 0.08), transparent 70%);
+  }
+
+  #world {
+    position: absolute;
+    left: 0; top: 0;
+    width: 3400px;
+    height: 4400px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* Subtle board grid lines */
+  #board-bg {
+    position: absolute;
+    inset: 0;
+    border: 14px solid #332417;
+    box-shadow: inset 0 0 180px rgba(0,0,0,0.75), 0 0 90px rgba(0,0,0,0.9);
+    background-image:
+      radial-gradient(rgba(255,220,180,0.05) 1px, transparent 1px),
+      linear-gradient(rgba(255,230,190,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,230,190,0.02) 1px, transparent 1px);
+    background-size: 36px 36px, 240px 240px, 240px 240px;
+    background-color: #241b13;
+  }
+
+  #board-title {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 28px;
+    letter-spacing: 8px;
+    color: rgba(239, 230, 209, 0.22);
+    font-weight: 700;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Red string SVG layer */
+  #strings {
+    position: absolute;
+    inset: 0;
+    width: 3400px;
+    height: 4400px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .string-line {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 1.9;
+    stroke-opacity: 0.48;
+    transition: stroke-opacity 0.2s, stroke-width 0.2s, stroke 0.2s;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55));
+  }
+  .string-line.dim {
+    stroke-opacity: 0.08;
+  }
+  .string-line.active {
+    stroke: var(--red-bright);
+    stroke-width: 3.4;
+    stroke-opacity: 0.96;
+    filter: drop-shadow(0 0 8px rgba(255, 50, 50, 0.75));
+  }
+
+  /* Evidence cards */
+  #cards {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .card {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+    width: 210px;
+    padding: 13px 12px 10px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 2px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55), 0 1px 2px rgba(0,0,0,0.4);
+    border-top: 4px solid var(--zone-color, #9c2b2b);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+  }
+  .card::before {
+    /* Pushpin */
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff6b6b, #b31212 65%, #5c0606 100%);
+    box-shadow: 0 3px 5px rgba(0,0,0,0.65);
+    z-index: 4;
+  }
+  .card:hover, .card.selected {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.09);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.75), 0 0 0 2px var(--red-bright);
+    z-index: 30;
+  }
+  .card.connected {
+    box-shadow: 0 10px 22px rgba(0,0,0,0.68), 0 0 0 2px rgba(255, 70, 70, 0.75);
+    z-index: 20;
+  }
+  .card.dim {
+    opacity: 0.24;
+  }
+  .card-title {
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1.22;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .card-sub {
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--ink-muted);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .card-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: rgba(0,0,0,0.08);
+    color: #3a3026;
+  }
+
+  /* HUD Controls */
+  #hud {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: rgba(20, 16, 12, 0.88);
+    border: 1px solid rgba(239, 230, 209, 0.16);
+    padding: 8px 10px;
+    border-radius: 6px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  #search {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(239,230,209,0.2);
+    color: #efe6d1;
+    padding: 6px 10px;
+    border-radius: 4px;
+    width: 210px;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  #search:focus { border-color: var(--red-bright); }
+  .btn {
+    background: rgba(239,230,209,0.09);
+    border: 1px solid rgba(239,230,209,0.2);
+    color: #efe6d1;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: rgba(239,230,209,0.18); }
+  .btn.on {
+    background: rgba(217, 38, 38, 0.32);
+    border-color: var(--red-bright);
+    color: #fff;
+  }
+  #stats {
+    font-size: 11px;
+    color: rgba(239,230,209,0.65);
+    padding: 0 4px;
+  }
+
+  /* Inspector drawer */
+  #inspector {
+    position: fixed;
+    right: 16px;
+    top: 16px;
+    width: 290px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    z-index: 50;
+    background: rgba(22, 17, 13, 0.93);
+    border: 1px solid rgba(239, 230, 209, 0.2);
+    border-left: 3px solid var(--red-bright);
+    border-radius: 6px;
+    padding: 14px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    display: none;
+  }
+  #inspector.open { display: block; }
+  #ins-close {
+    float: right;
+    background: none;
+    border: none;
+    color: rgba(239,230,209,0.6);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #ins-title { font-size: 15px; font-weight: 800; margin: 0 0 6px; color: #fff; }
+  #ins-sub { font-size: 12px; color: rgba(239,230,209,0.78); margin-bottom: 12px; line-height: 1.4; font-family: system-ui, sans-serif; }
+  #ins-links-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: rgba(239,230,209,0.5); margin-bottom: 6px; }
+  .ins-link {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(239,230,209,0.12);
+    color: #efe6d1;
+    padding: 6px 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+  }
+  .ins-link:hover { border-color: var(--red-bright); background: rgba(217,38,38,0.2); }
+
+  /* Help bar */
+  #hint {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 40;
+    font-size: 11px;
+    color: rgba(239,230,209,0.62);
+    background: rgba(20,16,12,0.78);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(239,230,209,0.12);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="world">
+    <div id="board-bg"></div>
+    <div id="board-title">INVESTIGATION EVIDENCE BOARD // FOLLOW THE WHITE RABBIT</div>
+    <svg id="strings" viewBox="0 0 3400 4400" preserveAspectRatio="none"></svg>
+    <div id="cards"></div>
+  </div>
+</div>
+<div id="spotlight"></div>
+
+<div id="hud">
+  <input id="search" type="text" placeholder="Search node (e.g. CIA, Tesla)..." />
+  <button id="btn-glide" class="btn on" title="Smooth mouse-tracking sway and glide">Mouse Sway: ON</button>
+  <button id="btn-zoom-in" class="btn">+</button>
+  <button id="btn-zoom-out" class="btn">−</button>
+  <button id="btn-fit" class="btn">Fit Board</button>
+  <span id="stats"></span>
+</div>
+
+<div id="inspector">
+  <button id="ins-close" title="Close">✕</button>
+  <div id="ins-title"></div>
+  <div id="ins-sub"></div>
+  <div id="ins-links-label">Connected Strings</div>
+  <div id="ins-links"></div>
+</div>
+
+<div id="hint">Move mouse to sway &amp; glide · Drag to pan · Scroll to zoom · Click any card to trace its red strings</div>
+
+<script>
+const DATA = {"nodes": [["atlantis", "ATLANTIS", "ancient", 11, 5, "Lemuria \u00b7 Mu \u00b7 Hyperborea"], ["sumerians", "SUMERIANS", "ancient", 8, 9, "Cuneiform 3000 BC \u00b7 Enki & Enlil"], ["pyramids", "PYRAMIDS OF GIZA", "ancient", 11, 14, "Stonehenge \u00b7 Obelisks \u00b7 Sphinx \u00b7 Ra \u00b7 Isis \u00b7 Osiris"], ["maya", "MAYA / AZTEC", "ancient", 8, 19, "Teotihuacan \u00b7 Kukulkan \u00b7 Quetzalcoatl"], ["zoroastrianism", "ZOROASTRIANISM", "ancient", 11, 24, "Zarathustra 1000 BC \u00b7 Harran Temple of Sin"], ["satanism", "SATANISM / BABYLON", "ancient", 24, 8, "Tower of Babel \u00b7 Nimrod \u00b7 Nebuchadnezzar II"], ["solomon", "SOLOMON'S TEMPLE", "ancient", 25, 15, "Boaz & Jachin \u00b7 Jerusalem \u00b7 Temple Mount"], ["saturn", "SATURN", "ancient", 24, 20, "Astrology \u00b7 Alchemy \u00b7 Pythagoras \u00b7 Plato"], ["alexandria", "LIBRARY OF ALEXANDRIA", "ancient", 23, 26, "Hermeticism \u00b7 Oracle of Delphi \u00b7 3rd c. BC"], ["gnosticism", "GNOSTICISM & PAGANISM", "ancient", 37, 6, "Archons \u00b7 Demiurge \u00b7 The Druids"], ["rome", "ROME", "ancient", 39, 10, "Caligula \u00b7 Vatican Obelisk \u00b7 Corpus Hermeticum"], ["neoplatonism", "NEOPLATONISM", "ancient", 38, 16, "Plotinus \u00b7 Iamblichus \u00b7 Picatrix"], ["khazarian", "KHAZARIAN MAFIA", "societies", 53, 6, "700\u20131200 AD \u00b7 Kabbalah \u00b7 Talmud"], ["vatican", "THE VATICAN", "societies", 65, 5, "Catholicism \u00b7 Black Nobility"], ["jesuits", "JESUITS (SOCIETY OF JESUS)", "societies", 72, 8, "Ignatius of Loyola 1534 \u00b7 Black Pope \u00b7 Medici Bank"], ["templars", "KNIGHTS TEMPLAR", "societies", 68, 11, "1118 \u00b7 Knights of Malta \u00b7 Purge Fri 13 Oct 1307"], ["illuminati", "BAVARIAN ILLUMINATI", "societies", 65, 15, "Adam Weishaupt \u00b7 May 1, 1776"], ["rothschild", "ROTHSCHILD", "societies", 59, 19, "Bauer \u00b7 Zionism \u00b7 Mentmore Towers"], ["rockefeller", "JOHN D. ROCKEFELLER", "societies", 49, 19, "Rockefeller Foundation \u00b7 Twin Pillars"], ["freemasonry", "FREEMASONRY", "societies", 59, 24, "Albert Pike \u00b7 Morals & Dogma \u00b7 Washington Monument"], ["crowley", "ALEISTER CROWLEY", "societies", 56, 28, "Magick \u00b7 Thelema \u00b7 Book of Law \u00b7 OTO \u00b7 Golden Dawn"], ["blavatsky", "HELENA BLAVATSKY", "societies", 48, 25, "Theosophical Society 1831\u201391 \u00b7 Moloch"], ["bohemian", "BOHEMIAN GROVE", "societies", 51, 31, "est. 1878 \u00b7 Owl Symbolism"], ["hellfire", "HELLFIRE CLUB", "societies", 84, 15, "Philip Duke of Wharton \u00b7 French Revolution 1789"], ["windsor", "HOUSE OF WINDSOR", "societies", 81, 22, "Changed Name 1917 \u00b7 House of the Temple \u00b7 Rosicrucians"], ["washington", "DECLARATION OF INDEPENDENCE", "societies", 68, 19, "July 4, 1776 \u00b7 George Washington \u00b7 Lincoln Assassination"], ["napoleon", "NAPOLEONIC WARS", "societies", 86, 26, "1803\u20131815 \u00b7 Unification of Italy \u00b7 Treaty of Versailles"], ["fed", "FEDERAL RESERVE SYSTEM", "societies", 60, 34, "1913 \u00b7 Creature from Jekyll Island \u00b7 J.P. Morgan"], ["cfr", "CFR", "societies", 49, 36, "Council on Foreign Relations 1921 \u00b7 Manly P. Hall"], ["fbi", "FBI", "intel", 56, 32, "1908 \u00b7 ONI \u00b7 Chemical & Biological Warfare"], ["titanic", "TITANIC", "societies", 72, 33, "1912 \u00b7 Black Tuesday 1929 \u00b7 1918 Flu Pandemic"], ["ww1", "WWI", "geopolitics", 63, 30, "Archduke Franz Ferdinand"], ["ussr", "USSR / BOLSHEVIKS", "geopolitics", 81, 34, "Lenin \u00b7 Stalin \u00b7 KGB \u00b7 1917 October Revolution"], ["italy", "ITALY / MUSSOLINI", "geopolitics", 91, 35, "Lateran Treaties 1929 \u00b7 P2 Lodge"], ["nazi", "NAZI GERMANY", "geopolitics", 56, 40, "Adolph Hitler \u00b7 Reichstag Fire \u00b7 IG Farben \u00b7 Holocaust"], ["thule", "VRILL & THULE SOCIETY", "ancient", 26, 39, "Maria Orsic \u00b7 Order of Black Sun \u00b7 Die Glocke \u00b7 Ahnenerbe"], ["kubrick", "STANLEY KUBRICK", "mind", 11, 30, "2001 Space Odyssey \u00b7 Eyes Wide Shut \u00b7 Walt Disney"], ["protocols", "PROTOCOLS OF ELDERS OF ZION", "societies", 31, 34, "1903 \u00b7 Henry Ford \u00b7 Cloning"], ["bretton", "BRETTON WOODS 1944", "societies", 45, 42, "US Dollar Reserve \u00b7 Swiss Banking \u00b7 IMF \u00b7 World Bank"], ["manhattan", "MANHATTAN PROJECT", "intel", 71, 41, "FDR \u00b7 Pearl Harbor \u00b7 Hiroshima & Nagasaki"], ["philadelphia", "PHILADELPHIA EXPERIMENT", "tech", 86, 45, "1943 \u00b7 Battle of Los Angeles \u00b7 Nuremberg Trials"], ["antarctica", "ANTARCTICA / HIGHJUMP", "tech", 62, 46, "1947 \u00b7 Admiral Byrd \u00b7 Neuschwabenland"], ["pentagon", "THE PENTAGON", "intel", 56, 44, "9.11.1941 \u00b7 Office of Strategic Services (OSS)"], ["un", "UNITED NATIONS", "geopolitics", 51, 48, "1945 \u00b7 Geneva"], ["cia", "CIA", "intel", 56, 51, "1947 \u00b7 Langley VA \u00b7 Allen Dulles \u00b7 Mossad \u00b7 Israel 1948"], ["bilderberg", "BILDERBERG GROUP", "societies", 56, 55, "1954 \u00b7 Prince Bernhard \u00b7 NATO 1949"], ["paperclip", "PROJECT PAPERCLIP", "intel", 56, 58, "Wernher von Braun \u00b7 Secret Space Program"], ["mic", "MILITARY INDUSTRIAL COMPLEX", "intel", 57, 62, "Dwight D. Eisenhower 1961 \u00b7 NSA 1952"], ["tesla", "NICOLA TESLA", "tech", 29, 46, "d. 1943 \u00b7 Zero Point Energy \u00b7 John G. Trump \u00b7 Time Travel"], ["bluebook", "PROJECT BLUE BOOK", "tech", 38, 49, "1952\u201369 \u00b7 1952 Washington DC UFO Incident"], ["roswell", "ROSWELL UFO CRASH", "tech", 38, 54, "1947 \u00b7 MJ-12 \u00b7 Majestic-12 \u00b7 Wright-Patterson AFB"], ["dumbs", "D.U.M.B.s", "tech", 41, 57, "Deep Underground Military Bases \u00b7 Dulce NM"], ["area51", "AREA 51 / BREAKAWAY CIV", "tech", 18, 56, "Moon Landings \u00b7 Solar Warden \u00b7 Agartha \u00b7 Mars Cydonia"], ["nasa", "NASA", "tech", 47, 59, "1958 \u00b7 DARPA"], ["cointelpro", "COINTELPRO", "intel", 71, 48, "1956\u20131971 \u00b7 The Cold War 1947\u20131991"], ["mockingbird", "OPERATION MOCKINGBIRD", "mind", 70, 53, "Disinformation \u00b7 NYT \u00b7 CNN \u00b7 Gannett \u00b7 Hegelian Dialectic"], ["cia_ops", "CIA COUPS & OPS", "intel", 68, 59, "Ajax \u00b7 PBSUCCESS \u00b7 Bay of Pigs \u00b7 Northwoods \u00b7 Condor \u00b7 Chile 1973"], ["cia_drugs", "CIA DRUG TRAFFICKING", "intel", 77, 59, "Pablo Escobar \u00b7 Iran-Contra"], ["mkultra", "MK-ULTRA", "mind", 57, 68, "JFK Assassination 11.22.63 \u00b7 Vietnam \u00b7 Gulf of Tonkin"], ["monarch", "PROJECT MONARCH", "mind", 84, 67, "D.I.D. \u00b7 Trauma Based Mind Control \u00b7 LSD \u00b7 Lone Wolf Assassins"], ["montauk", "MONTAUK PROJECT", "tech", 65, 71, "Project Pegasus \u00b7 NRO \u00b7 Psychic Warfare \u00b7 Remote Viewing"], ["manson", "CHARLES MANSON / JONESTOWN", "mind", 91, 74, "1969 \u00b7 Jim Jones 1978 \u00b7 OJ Simpson 1993"], ["tv", "TELEVISION / PREDICTIVE PROG", "mind", 8, 66, "1950s Alpha State Hypnosis \u00b7 ARPANET 1969"], ["scientology", "SCIENTOLOGY / TEMPLE OF SET", "mind", 21, 65, "L. Ron Hubbard \u00b7 Anton LaVey \u00b7 Michael Aquino \u00b7 FOIA 1967"], ["watergate", "RICHARD NIXON / WATERGATE", "geopolitics", 56, 71, "1969\u201374 \u00b7 Pentagon Papers \u00b7 Illuminati Card Game 1982"], ["kissinger", "HENRY KISSINGER / CLUB OF ROME", "geopolitics", 45, 65, "Kissinger Report 1974 \u00b7 Limits to Growth \u00b7 Depopulation"], ["opec", "OPEC & PETRODOLLAR", "geopolitics", 33, 70, "1973 Oil Crisis \u00b7 Nixon Shock 1971 \u00b7 Fiat Currency"], ["bioweapons", "FORT DETRICK / PROJECT MKNAOMI", "geopolitics", 42, 71, "CBWs Banned 1971 \u00b7 Robert Gallo \u00b7 AIDS"], ["trilateral", "TRILATERAL COMMISSION", "societies", 46, 74, "1973 \u00b7 Zbigniew Brzezinski \u00b7 Georgia Guidestones 1980"], ["cabal", "PINDAR / COMMITTEE OF 300", "societies", 57, 77, "Council of 13 \u00b7 The Round Table \u00b7 Think Tanks \u00b7 New World Order"], ["bush", "GEORGE H.W. BUSH", "geopolitics", 46, 78, "Prescott Bush \u00b7 Skull & Bones 322 \u00b7 CIA Director"], ["monsanto", "MONSANTO / AGENDA 21", "geopolitics", 28, 79, "Agent Orange \u00b7 GMOs \u00b7 Chemtrails \u00b7 Vaccines \u00b7 Fluoridation"], ["reagan", "RONALD REAGAN / IRAN-CONTRA", "geopolitics", 65, 76, "1981\u201389 \u00b7 Gulf War \u00b7 Desert Storm \u00b7 Weather Warfare"], ["fema", "FEMA CAMPS / BIL COOPER", "geopolitics", 77, 77, "Behold a Pale Horse \u00b7 Challenger \u00b7 Chernobyl \u00b7 HAARP 1993"], ["waco", "WACO & OKLAHOMA CITY", "geopolitics", 88, 81, "1993 \u00b7 1995 \u00b7 Columbine 1999"], ["russia", "RUSSIAN FEDERATION / PUTIN", "geopolitics", 74, 81, "Fall of Berlin Wall 1989 \u00b7 SVR \u00b7 FSB \u00b7 Lockheed Martin"], ["clinton", "CLINTONS / PRINCESS DIANA", "geopolitics", 52, 82, "Bill & Hillary Clinton \u00b7 Diana 1997 \u00b7 Denver Int'l Airport"], ["bigtech_early", "BILL GATES & STEVE JOBS", "tech", 8, 76, "IBM \u00b7 Deep Blue \u00b7 Apple $666 \u00b7 Philip Schneider \u00b7 Raelism"], ["infowars", "INFOWARS / DAVID ICKE", "mind", 16, 82, "Alex Jones \u00b7 Moon Matrix \u00b7 Project Blue Beam \u00b7 Getty Center"], ["aliens", "ANCIENT ALIENS / ANNUNAKI", "ancient", 13, 88, "The Greys \u00b7 Draco-Reptilians \u00b7 Pleiadians \u00b7 Crop Circles \u00b7 Phoenix Lights"], ["cern", "CERN", "tech", 7, 92, "Shiva Statue \u00b7 Nanotechnology \u00b7 Ray Kurzweil \u00b7 Singularity"], ["musk", "ELON MUSK", "tech", 15, 94, "PayPal \u00b7 Tesla \u00b7 SpaceX \u00b7 Hyperloop"], ["bezos", "JEFF BEZOS / BIG TECH", "tech", 29, 94, "Amazon \u00b7 Google \u00b7 Facebook \u00b7 Twitter \u00b7 5G \u00b7 Uber"], ["ascension", "2012 / MAYAN CALENDAR", "ancient", 18, 98, "Mandela Effect \u00b7 Pole Shift \u00b7 Age of Aquarius \u00b7 Schumann Resonance"], ["nineeleven", "9.11 / WTC7", "geopolitics", 55, 85, "George W. Bush \u00b7 Al Qaeda \u00b7 Patriot Act \u00b7 Homeland Security \u00b7 Cheney"], ["iraq", "IRAQ / AFGHANISTAN", "geopolitics", 63, 86, "Halliburton \u00b7 Anthrax \u00b7 PNAC \u00b7 Saudi Arabia \u00b7 Missing 28 Pages"], ["soros", "GEORGE SOROS", "societies", 67, 85, "Blackwater \u00b7 Erik Prince \u00b7 Syria \u00b7 ISIS \u00b7 Black Lives Matter"], ["surveillance", "MASS SURVEILLANCE / NSA", "intel", 75, 88, "FISA 2008 \u00b7 Utah Data Center \u00b7 Edward Snowden 2013"], ["disasters", "KATRINA / DEEPWATER / FUKUSHIMA", "geopolitics", 91, 89, "2005 \u00b7 2010 \u00b7 2011 \u00b7 Sandy Hook \u00b7 Boston Marathon \u00b7 7/7"], ["obama", "OBAMA / CLINTON FOUNDATION", "geopolitics", 45, 90, "Uranium 1 \u00b7 Benghazi \u00b7 Wikileaks \u00b7 Julian Assange \u00b7 TPP"], ["pizzagate", "PODESTA EMAILS / VAULT 7", "modern", 46, 93, "Pizzagate \u00b7 David Rockefeller d. 2017"], ["trump", "TRUMP v. HILLARY 2016", "modern", 55, 94, "MAGA \u00b7 Inauguration 1.20.17 \u00b7 Fake News \u00b7 Russia Probe"], ["vegas", "VEGAS MASSACRE 10.1.2017", "modern", 55, 97, "Mandalay Bay \u00b7 Route 91 \u00b7 Charlottesville \u00b7 Manchester Arena"], ["saudi", "SAUDI PURGE NOV 2017", "modern", 72, 97, "Trump SA Visit \u00b7 MBS \u00b7 Al-Waleed bin Talal \u00b7 North Korea"], ["qanon", "Q ANON / QMAP", "modern", 83, 97, "The Storm \u00b7 Mystery Machine \u00b7 Breadcrumbs \u00b7 DEWs \u00b7 2017 Hurricanes"]], "edges": [["atlantis", "sumerians"], ["atlantis", "pyramids"], ["sumerians", "pyramids"], ["pyramids", "maya"], ["pyramids", "solomon"], ["pyramids", "zoroastrianism"], ["zoroastrianism", "kubrick"], ["satanism", "solomon"], ["satanism", "rome"], ["solomon", "saturn"], ["solomon", "freemasonry"], ["saturn", "alexandria"], ["gnosticism", "rome"], ["rome", "neoplatonism"], ["rome", "vatican"], ["neoplatonism", "blavatsky"], ["alexandria", "protocols"], ["alexandria", "crowley"], ["khazarian", "rothschild"], ["khazarian", "vatican"], ["vatican", "jesuits"], ["vatican", "templars"], ["jesuits", "illuminati"], ["jesuits", "hellfire"], ["templars", "freemasonry"], ["templars", "illuminati"], ["illuminati", "washington"], ["illuminati", "rothschild"], ["illuminati", "hellfire"], ["rothschild", "rockefeller"], ["rothschild", "freemasonry"], ["rothschild", "fed"], ["rockefeller", "cfr"], ["rockefeller", "bohemian"], ["rockefeller", "pizzagate"], ["freemasonry", "washington"], ["freemasonry", "crowley"], ["freemasonry", "windsor"], ["crowley", "bohemian"], ["crowley", "scientology"], ["blavatsky", "thule"], ["blavatsky", "crowley"], ["hellfire", "napoleon"], ["windsor", "napoleon"], ["windsor", "ww1"], ["washington", "fed"], ["napoleon", "italy"], ["ww1", "fed"], ["ww1", "ussr"], ["titanic", "fed"], ["fed", "bretton"], ["fed", "nazi"], ["cfr", "trilateral"], ["cfr", "bilderberg"], ["fbi", "cia"], ["fbi", "cointelpro"], ["ussr", "cointelpro"], ["ussr", "russia"], ["italy", "nazi"], ["nazi", "thule"], ["nazi", "paperclip"], ["nazi", "antarctica"], ["nazi", "pentagon"], ["thule", "tesla"], ["thule", "area51"], ["kubrick", "area51"], ["kubrick", "tv"], ["protocols", "nazi"], ["bretton", "opec"], ["bretton", "un"], ["manhattan", "cointelpro"], ["manhattan", "philadelphia"], ["philadelphia", "montauk"], ["antarctica", "area51"], ["antarctica", "paperclip"], ["pentagon", "cia"], ["pentagon", "mic"], ["pentagon", "nineeleven"], ["un", "kissinger"], ["un", "monsanto"], ["cia", "bilderberg"], ["cia", "paperclip"], ["cia", "mockingbird"], ["cia", "cia_ops"], ["cia", "cia_drugs"], ["cia", "mkultra"], ["cia", "bush"], ["bilderberg", "trilateral"], ["paperclip", "nasa"], ["paperclip", "roswell"], ["mic", "mkultra"], ["mic", "nasa"], ["mic", "nineeleven"], ["tesla", "bluebook"], ["tesla", "area51"], ["tesla", "fema"], ["bluebook", "roswell"], ["roswell", "dumbs"], ["roswell", "area51"], ["dumbs", "nasa"], ["area51", "aliens"], ["area51", "tv"], ["nasa", "kissinger"], ["cointelpro", "mockingbird"], ["cointelpro", "cia_ops"], ["mockingbird", "monarch"], ["mockingbird", "surveillance"], ["cia_ops", "cia_drugs"], ["cia_ops", "reagan"], ["cia_drugs", "reagan"], ["mkultra", "monarch"], ["mkultra", "watergate"], ["mkultra", "montauk"], ["monarch", "manson"], ["monarch", "waco"], ["montauk", "fema"], ["tv", "bigtech_early"], ["tv", "infowars"], ["scientology", "infowars"], ["watergate", "opec"], ["watergate", "cabal"], ["kissinger", "opec"], ["kissinger", "bioweapons"], ["kissinger", "trilateral"], ["opec", "bush"], ["bioweapons", "monsanto"], ["trilateral", "bush"], ["trilateral", "cabal"], ["cabal", "clinton"], ["cabal", "nineeleven"], ["bush", "clinton"], ["bush", "nineeleven"], ["monsanto", "infowars"], ["reagan", "fema"], ["reagan", "russia"], ["reagan", "iraq"], ["fema", "waco"], ["fema", "disasters"], ["waco", "nineeleven"], ["russia", "iraq"], ["russia", "trump"], ["clinton", "obama"], ["clinton", "nineeleven"], ["bigtech_early", "bezos"], ["bigtech_early", "cern"], ["infowars", "aliens"], ["aliens", "cern"], ["aliens", "ascension"], ["cern", "musk"], ["musk", "bezos"], ["bezos", "pizzagate"], ["bezos", "surveillance"], ["nineeleven", "iraq"], ["nineeleven", "surveillance"], ["nineeleven", "obama"], ["iraq", "soros"], ["soros", "obama"], ["soros", "saudi"], ["surveillance", "pizzagate"], ["surveillance", "qanon"], ["disasters", "qanon"], ["obama", "pizzagate"], ["obama", "trump"], ["pizzagate", "trump"], ["trump", "vegas"], ["trump", "saudi"], ["trump", "qanon"], ["vegas", "saudi"], ["saudi", "qanon"]]};
+const BOARD_W = 3400;
+const BOARD_H = 4400;
+const PAD_X = 160;
+const PAD_Y = 140;
+
+const ZONE_COLORS = {
+  ancient: "#a67c52",
+  societies: "#9c2b2b",
+  intel: "#2d5a7b",
+  mind: "#6e3b7a",
+  geopolitics: "#3c6e47",
+  tech: "#2a7878",
+  modern: "#b85d19"
+};
+
+const worldEl = document.getElementById("world");
+const viewportEl = document.getElementById("viewport");
+const svgEl = document.getElementById("strings");
+const cardsEl = document.getElementById("cards");
+const spotlightEl = document.getElementById("spotlight");
+const searchEl = document.getElementById("search");
+const statsEl = document.getElementById("stats");
+const inspectorEl = document.getElementById("inspector");
+
+const nodeMap = new Map();
+const adj = new Map();
+const cardEls = new Map();
+const edgeEls = [];
+
+// Deterministic slight tilt for detective-board feel
+function hashTilt(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return (((h % 7) - 3) * 0.65).toFixed(2) + "deg";
+}
+
+// Build nodes
+DATA.nodes.forEach(([id, title, zone, nx, ny, sub]) => {
+  const x = PAD_X + (nx / 100) * (BOARD_W - PAD_X * 2);
+  const y = PAD_Y + (ny / 100) * (BOARD_H - PAD_Y * 2);
+  const node = { id, title, zone, x, y, sub };
+  nodeMap.set(id, node);
+  adj.set(id, new Set());
+
+  const el = document.createElement("div");
+  el.className = "card";
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  el.style.setProperty("--rot", hashTilt(id));
+  el.style.setProperty("--zone-color", ZONE_COLORS[zone] || "#9c2b2b");
+  el.innerHTML = `
+    <div class="card-title">${title}</div>
+    <div class="card-sub">${sub}</div>
+    <div class="card-badge">${zone}</div>
+  `;
+  el.addEventListener("mouseenter", () => { if (!selectedId) highlight(id); });
+  el.addEventListener("mouseleave", () => { if (!selectedId) clearHighlight(); });
+  el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    selectNode(id);
+  });
+  cardsEl.appendChild(el);
+  cardEls.set(id, el);
+});
+
+// Build sagging red-string SVG paths
+const NS = "http://www.w3.org/2000/svg";
+DATA.edges.forEach(([a, b]) => {
+  const na = nodeMap.get(a);
+  const nb = nodeMap.get(b);
+  if (!na || !nb) return;
+  adj.get(a).add(b);
+  adj.get(b).add(a);
+
+  const dx = nb.x - na.x;
+  const dy = nb.y - na.y;
+  const dist = Math.hypot(dx, dy);
+  const sag = Math.min(75, Math.max(14, dist * 0.09));
+  const mx = (na.x + nb.x) / 2;
+  const my = (na.y + nb.y) / 2 + sag;
+
+  // Pin sits at top-center of each card (~ -38px from center)
+  const y1 = na.y - 34;
+  const y2 = nb.y - 34;
+
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", `M ${na.x} ${y1} Q ${mx} ${my} ${nb.x} ${y2}`);
+  path.setAttribute("class", "string-line");
+  svgEl.appendChild(path);
+  edgeEls.push({ a, b, el: path });
+});
+
+statsEl.textContent = `${DATA.nodes.length} nodes · ${DATA.edges.length} strings`;
+
+// Highlight / selection logic
+let selectedId = null;
+
+function highlight(id) {
+  const neighbors = adj.get(id) || new Set();
+  cardEls.forEach((el, nid) => {
+    el.classList.remove("dim", "connected", "selected");
+    if (nid === id) el.classList.add("selected");
+    else if (neighbors.has(nid)) el.classList.add("connected");
+    else el.classList.add("dim");
+  });
+  edgeEls.forEach(({ a, b, el }) => {
+    const active = a === id || b === id;
+    el.classList.toggle("active", active);
+    el.classList.toggle("dim", !active);
+  });
+}
+
+function clearHighlight() {
+  cardEls.forEach(el => el.classList.remove("dim", "connected", "selected"));
+  edgeEls.forEach(({ el }) => el.classList.remove("active", "dim"));
+}
+
+function selectNode(id, fly = false) {
+  selectedId = id;
+  highlight(id);
+  const n = nodeMap.get(id);
+  document.getElementById("ins-title").textContent = n.title;
+  document.getElementById("ins-sub").textContent = n.sub;
+  const linksBox = document.getElementById("ins-links");
+  linksBox.innerHTML = "";
+  [...(adj.get(id) || [])].forEach(tid => {
+    const tn = nodeMap.get(tid);
+    const btn = document.createElement("button");
+    btn.className = "ins-link";
+    btn.textContent = "→ " + tn.title;
+    btn.onclick = () => selectNode(tid, true);
+    linksBox.appendChild(btn);
+  });
+  inspectorEl.classList.add("open");
+  if (fly) focusOn(n.x, n.y, Math.max(cam.targetScale, 0.85));
+}
+
+document.getElementById("ins-close").onclick = () => {
+  selectedId = null;
+  inspectorEl.classList.remove("open");
+  clearHighlight();
+};
+
+viewportEl.addEventListener("click", () => {
+  if (wasDragging) return;
+  if (selectedId) {
+    selectedId = null;
+    inspectorEl.classList.remove("open");
+    clearHighlight();
+  }
+});
+
+// Smooth spring-damped camera with mouse sway/glide + zoom
+const cam = {
+  x: 0, y: 0, scale: 0.45,
+  targetX: 0, targetY: 0, targetScale: 0.45,
+  swayX: 0, swayY: 0,
+  targetSwayX: 0, targetSwayY: 0
+};
+
+let mouseSway = true;
+let isDragging = false;
+let wasDragging = false;
+let dragStartX = 0, dragStartY = 0;
+
+function fitBoard() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const s = Math.min(vw / BOARD_W, vh / BOARD_H) * 0.94;
+  cam.targetScale = Math.max(0.22, Math.min(1.5, s));
+  cam.targetX = (vw - BOARD_W * cam.targetScale) / 2;
+  cam.targetY = (vh - BOARD_H * cam.targetScale) / 2;
+}
+
+function focusOn(wx, wy, scale = 0.9) {
+  cam.targetScale = Math.max(0.22, Math.min(2.2, scale));
+  cam.targetX = window.innerWidth / 2 - wx * cam.targetScale;
+  cam.targetY = window.innerHeight / 2 - wy * cam.targetScale;
+}
+
+// Initialize centered nicely
+fitBoard();
+cam.x = cam.targetX;
+cam.y = cam.targetY;
+cam.scale = cam.targetScale;
+
+window.addEventListener("mousemove", (e) => {
+  spotlightEl.style.setProperty("--mx", e.clientX + "px");
+  spotlightEl.style.setProperty("--my", e.clientY + "px");
+
+  if (isDragging) {
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 4) wasDragging = true;
+    cam.targetX += dx;
+    cam.targetY += dy;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    return;
+  }
+
+  if (mouseSway) {
+    // Normalized -1..1 from viewport center: smooth cinematic sway & gentle edge drift
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    const swayAmt = 140 * Math.max(0.6, cam.scale);
+    cam.targetSwayX = -nx * swayAmt;
+    cam.targetSwayY = -ny * swayAmt;
+  } else {
+    cam.targetSwayX = 0;
+    cam.targetSwayY = 0;
+  }
+});
+
+viewportEl.addEventListener("mousedown", (e) => {
+  isDragging = true;
+  wasDragging = false;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  viewportEl.classList.add("dragging");
+});
+
+window.addEventListener("mouseup", () => {
+  isDragging = false;
+  viewportEl.classList.remove("dragging");
+  setTimeout(() => { wasDragging = false; }, 30);
+});
+
+viewportEl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const zoomFactor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+  const newScale = Math.max(0.2, Math.min(2.4, cam.targetScale * zoomFactor));
+  const ratio = newScale / cam.targetScale;
+  const mx = e.clientX;
+  const my = e.clientY;
+  cam.targetX = mx - (mx - cam.targetX) * ratio;
+  cam.targetY = my - (my - cam.targetY) * ratio;
+  cam.targetScale = newScale;
+}, { passive: false });
+
+// HUD buttons
+const btnGlide = document.getElementById("btn-glide");
+btnGlide.onclick = () => {
+  mouseSway = !mouseSway;
+  btnGlide.classList.toggle("on", mouseSway);
+  btnGlide.textContent = mouseSway ? "Mouse Sway: ON" : "Mouse Sway: OFF";
+  if (!mouseSway) { cam.targetSwayX = 0; cam.targetSwayY = 0; }
+};
+
+document.getElementById("btn-zoom-in").onclick = () => {
+  const mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  const ns = Math.min(2.4, cam.targetScale * 1.25);
+  const r = ns / cam.targetScale;
+  cam.targetX = mx - (mx - cam.targetX) * r;
+  cam.targetY = my - (my - cam.targetY) * r;
+  cam.targetScale = ns;
+};
+
+document.getElementById("btn-zoom-out").onclick = () => {
+  const mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  const ns = Math.max(0.2, cam.targetScale / 1.25);
+  const r = ns / cam.targetScale;
+  cam.targetX = mx - (mx - cam.targetX) * r;
+  cam.targetY = my - (my - cam.targetY) * r;
+  cam.targetScale = ns;
+};
+
+document.getElementById("btn-fit").onclick = fitBoard;
+
+searchEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const q = searchEl.value.trim().toLowerCase();
+  if (!q) return;
+  for (const n of nodeMap.values()) {
+    if (n.title.toLowerCase().includes(q) || n.sub.toLowerCase().includes(q)) {
+      selectNode(n.id, true);
+      return;
+    }
+  }
+});
+
+// Smooth animation loop (lerp damping)
+function tick() {
+  const ease = 0.11;
+  const swayEase = 0.065;
+  cam.x += (cam.targetX - cam.x) * ease;
+  cam.y += (cam.targetY - cam.y) * ease;
+  cam.scale += (cam.targetScale - cam.scale) * ease;
+  cam.swayX += (cam.targetSwayX - cam.swayX) * swayEase;
+  cam.swayY += (cam.targetSwayY - cam.swayY) * swayEase;
+
+  const tx = cam.x + cam.swayX;
+  const ty = cam.y + cam.swayY;
+  worldEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${cam.scale.toFixed(4)})`;
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

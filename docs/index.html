@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Topic Network: a local, interactive connection map of 95 topics in seven clusters. Runs offline." />
+<title>Topic Network // Connection Map</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#board">Skip to map</a>
+
+<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<div id="bg-shade" aria-hidden="true"></div>
+<div id="bg-spot" aria-hidden="true"></div>
+
+<header class="topbar" role="banner">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <h1 class="brand-title">Topic Network</h1>
+      <p class="brand-sub">Connection map · 95 topics in 7 clusters</p>
+    </div>
+  </div>
+
+  <div class="search-wrap" role="search">
+    <label class="sr-only" for="search">Search topics by name, keyword, cluster or description</label>
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search topics…  ( / )" aria-describedby="search-count" />
+    <span id="search-count" class="search-count" aria-live="polite"></span>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="Map controls">
+    <button id="btn-zoom-out" class="btn icon" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button>
+    <output id="zoom-level" class="zoom-level" aria-label="Zoom level">100%</output>
+    <button id="btn-zoom-in" class="btn icon" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
+    <button id="btn-overview" class="btn" type="button" title="Back to the 7-cluster overview (Esc)">Overview</button>
+    <button id="btn-fit" class="btn" type="button" title="Fit whole map (0)">Fit</button>
+    <button id="btn-reset" class="btn" type="button" title="Reset view and clear selection">Reset</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="btn-sway" class="btn toggle" type="button" aria-pressed="true" title="Mouse push-in depth effect (S)">Push-in</button>
+    <button id="btn-contrast" class="btn toggle" type="button" aria-pressed="false" title="High contrast mode">High contrast</button>
+    <button id="btn-help" class="btn icon" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+
+<nav class="zones" aria-label="Clusters">
+  <div id="zone-pills" class="zone-pills"></div>
+</nav>
+
+<main id="board" class="viewport" tabindex="-1" aria-label="Topic network map. Drag to pan, scroll to zoom, use arrow keys to pan.">
+  <div id="stage" class="stage">
+  <div id="world" class="world">
+    <svg id="cluster-links" class="cluster-links" aria-hidden="true" focusable="false"></svg>
+    <div id="clusters" class="clusters" role="group" aria-label="Topic clusters"></div>
+    <svg id="strings" class="strings" aria-hidden="true" focusable="false"></svg>
+    <div id="cards" class="cards" role="group" aria-label="Topic cards"></div>
+    <svg id="strings-top" class="strings strings-top" aria-hidden="true" focusable="false"></svg>
+  </div>
+  </div>
+</main>
+
+  <!-- v5: directional arrows -->
+  <div class="dir-arrows" role="group" aria-label="Move around the network">
+    <button type="button" class="dir-arrow dir-up" data-dir="up" aria-label="Pan up" title="Pan up"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button type="button" class="dir-arrow dir-down" data-dir="down" aria-label="Pan down" title="Pan down"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="dir-arrow dir-left" data-dir="left" aria-label="Pan left" title="Pan left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="dir-arrow dir-right" data-dir="right" aria-label="Pan right" title="Pan right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+
+
+<aside class="minimap-wrap" aria-label="Minimap">
+  <button id="minimap-toggle" class="minimap-toggle" type="button" aria-expanded="true" aria-controls="minimap">Map</button>
+  <canvas id="minimap" class="minimap" width="220" height="284" role="img" aria-label="Overview map of the network. Click or drag to move the view." tabindex="0"></canvas>
+</aside>
+
+<aside id="inspector" class="inspector" aria-labelledby="ins-title" hidden>
+  <button id="ins-close" class="btn icon close" type="button" aria-label="Close details (Esc)">✕</button>
+  <p id="ins-zone" class="ins-zone"></p>
+  <h2 id="ins-title" class="ins-title" tabindex="-1"></h2>
+  <p class="ins-meta"><span id="ins-degree" class="ins-degree"></span></p>
+  <div class="ins-tabs" role="tablist" aria-label="Topic details">
+    <button type="button" class="ins-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
+    <button type="button" class="ins-tab" id="tab-links" role="tab" aria-selected="false" aria-controls="panel-links" tabindex="-1">Links (<span id="tab-links-count">0</span>)</button>
+    <button type="button" class="ins-tab" id="tab-religious" role="tab" aria-selected="false" aria-controls="panel-religious" tabindex="-1">Religious (<span id="tab-religious-count">0</span>)</button>
+  </div>
+  <div id="panel-overview" class="ins-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+    <p id="ins-context" class="ins-context"></p>
+    <section class="ins-weird" aria-labelledby="ins-weird-label">
+      <p id="ins-weird-label" class="ins-weird-label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>What&rsquo;s weird about it</p>
+      <p id="ins-weird" class="ins-weird-text"></p>
+    </section>
+    <p class="ins-keywords-label">Keywords on the original chart</p>
+    <p id="ins-sub" class="ins-sub"></p>
+    <button type="button" id="ins-goto-links" class="ins-goto-links">See why it links <span aria-hidden="true">&rarr;</span></button>
+  </div>
+  <div id="panel-links" class="ins-panel" role="tabpanel" aria-labelledby="tab-links" tabindex="0" hidden>
+    <h3 id="ins-links-label" class="ins-links-label">Why it links to each connected topic</h3>
+    <div id="ins-links" class="ins-groups"></div>
+  </div>
+  <div id="panel-religious" class="ins-panel" role="tabpanel" aria-labelledby="tab-religious" tabindex="0" hidden>
+    <h3 class="ins-links-label">Religious, mythological &amp; esoteric links</h3>
+    <ul id="ins-religious" class="ins-religious"></ul>
+  </div>
+</aside>
+
+<footer class="statusbar" role="contentinfo">
+  <span id="stats" class="stats"></span>
+  <span class="hint" id="hint">Hover a cluster to see its links · Click a cluster to open it · Press <kbd>?</kbd> for shortcuts</span>
+  <span id="renderer-badge" class="renderer-badge" title="Background">Background: Iceberg loop</span>
+</footer>
+
+<div id="mode-status" class="mode-status" aria-hidden="true"></div>
+
+<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<dialog id="help" class="help" aria-labelledby="help-title">
+  <h2 id="help-title">Keyboard shortcuts</h2>
+  <dl class="keys">
+    <dt><kbd>/</kbd></dt><dd>Jump to search</dd>
+    <dt><kbd>Enter</kbd></dt><dd>In search: open the first match and its cluster</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Clear search or selection; from a focused cluster, go back to the overview</dd>
+    <dt><kbd>Enter</kbd></dt><dd>On a cluster: open it. On a topic: show its connections</dd>
+    <dt><kbd>+</kbd> / <kbd>−</kbd></dt><dd>Zoom in / out</dd>
+    <dt><kbd>0</kbd></dt><dd>Fit the current view</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Pan the map</dd>
+    <dt><kbd>Tab</kbd></dt><dd>Move between controls and topic cards</dd>
+    <dt><kbd>S</kbd></dt><dd>Toggle the mouse push-in effect</dd>
+    <dt><kbd>H</kbd></dt><dd>Toggle high contrast</dd>
+    <dt><kbd>M</kbd></dt><dd>Show / hide the minimap</dd>
+    <dt><kbd>?</kbd></dt><dd>Open this list</dd>
+  </dl>
+  <form method="dialog"><button class="btn primary" type="submit">Close</button></form>
+</dialog>
+
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
