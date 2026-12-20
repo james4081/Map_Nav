@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="color-scheme" content="dark" />
@@ -14,7 +14,8 @@
 <body>
 <a class="skip-link" href="#board">Skip to map</a>
 
-<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+<script src="mobile-init.js"></script>
 <div id="bg-shade" aria-hidden="true"></div>
 <div id="bg-spot" aria-hidden="true"></div>
 
@@ -95,7 +96,7 @@
     <div id="ins-links" class="ins-groups"></div>
   </div>
   <div id="panel-religious" class="ins-panel" role="tabpanel" aria-labelledby="tab-religious" tabindex="0" hidden>
-    <h3 class="ins-links-label">Religious, mythological &amp; esoteric links</h3>
+    <h3 class="ins-links-label">Religious, mythological & esoteric links</h3>
     <ul id="ins-religious" class="ins-religious"></ul>
   </div>
 </aside>
