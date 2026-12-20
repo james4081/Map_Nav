@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Topic Network</title>
+<style>
+  :root {
+    --bg: #07080c;
+    --surface: #11131a;
+    --line: #232736;
+    --text: #f5f7fa;
+    --text-2: #b8c0d0;
+    --text-3: #8d96a8;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+  body { padding-top: var(--safe-top); padding-bottom: var(--safe-bot); }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    padding: 12px 14px 10px;
+    background: rgba(7,8,12,.96);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+  #search {
+    width: 100%; height: 44px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); font: inherit; padding: 0 14px;
+  }
+  .clusters {
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .clusters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 22%, #11131a); }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .list { padding: 4px 14px 80px; }
+  .item {
+    width: 100%; text-align: left; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin: 0 0 8px; color: var(--text); font: inherit;
+  }
+  .item .title { font-weight: 650; font-size: 15.5px; }
+  .item .sub { color: var(--text-2); font-size: 13px; margin-top: 3px; }
+  .item .meta { color: var(--text-3); font-size: 12px; margin-top: 6px; }
+  .empty { color: var(--text-3); text-align: center; padding: 40px 10px; }
+  .sheet {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20;
+    display: none; align-items: flex-end;
+  }
+  .sheet.open { display: flex; }
+  .sheet-body {
+    width: 100%; max-height: 82vh; overflow: auto;
+    background: #0e1016; border-radius: 18px 18px 0 0;
+    padding: 14px 16px calc(18px + var(--safe-bot));
+  }
+  .sheet h2 { margin: 0 28px 8px 0; font-size: 20px; line-height: 1.25; }
+  .close {
+    position: absolute; top: 12px; right: 12px;
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--line); background: #1a1d28; color: #fff; font-size: 18px;
+  }
+  .zone-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 650; margin-bottom: 8px;
+    border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+    color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+  }
+  .context { margin: 0 0 12px; color: var(--text); }
+  .weird { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border-left: 3px solid var(--c); color: var(--text-2); font-size: 14.5px; }
+  .links-label { margin: 14px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .link {
+    width: 100%; text-align: left; background: #161925; border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; color: var(--text); font: inherit;
+  }
+  .link .why { color: var(--text-3); font-size: 12.5px; margin-top: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Topic Network</h1>
+  <input id="search" type="search" placeholder="Search topics…" autocomplete="off" />
+</header>
+<div id="clusters" class="clusters"></div>
+<div id="list" class="list"></div>
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-body">
+    <button class="close" id="close" aria-label="Close">✕</button>
+    <div id="sheet-content"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+(function () {
+  var D = window.BOARD_DATA;
+  if (!D) { document.body.innerHTML = "<p style='padding:20px'>Data missing.</p>"; return; }
+  var clusters = D.clusters.slice().sort(function (a, b) { return a.order - b.order; });
+  var clusterMap = {};
+  clusters.forEach(function (c) { clusterMap[c.id] = c; });
+  var nodes = D.nodes.slice();
+  var adj = {};
+  var reasons = {};
+  nodes.forEach(function (n) { adj[n.id] = []; });
+  D.edges.forEach(function (e) {
+    if (!adj[e[0]] || !adj[e[1]]) return;
+    adj[e[0]].push(e[1]);
+    adj[e[1]].push(e[0]);
+    reasons[[e[0], e[1]].sort().join("|")] = e[2] || "";
+  });
+  var active = null;
+  var query = "";
+  var listEl = document.getElementById("list");
+  var chipsEl = document.getElementById("clusters");
+  var searchEl = document.getElementById("search");
+  var sheet = document.getElementById("sheet");
+  var sheetContent = document.getElementById("sheet-content");
+  function renderChips() {
+    var html = '<button class="chip" data-id="" aria-pressed="' + (active === null ? "true" : "false") + '">All</button>';
+    clusters.forEach(function (c) {
+      html += '<button class="chip" data-id="' + c.id + '" style="--c:' + c.color + '" aria-pressed="' + (active === c.id ? "true" : "false") + '"><span class="dot"></span>' + c.short + '</button>';
+    });
+    chipsEl.innerHTML = html;
+  }
+  function matches(n) {
+    if (active && n.zone !== active) return false;
+    if (!query) return true;
+    var blob = (n.title + " " + (n.sub || "") + " " + (n.context || "")).toLowerCase();
+    return blob.indexOf(query) !== -1;
+  }
+  function renderList() {
+    var shown = nodes.filter(matches);
+    if (!shown.length) { listEl.innerHTML = '<div class="empty">No topics match.</div>'; return; }
+    var html = "";
+    shown.forEach(function (n) {
+      var c = clusterMap[n.zone];
+      var deg = (adj[n.id] || []).length;
+      html += '<button class="item" data-id="' + n.id + '">' +
+        '<div class="title">' + esc(n.title) + '</div>' +
+        (n.sub ? '<div class="sub">' + esc(n.sub) + '</div>' : '') +
+        '<div class="meta">' + esc(c ? c.short : n.zone) + ' · ' + deg + ' link' + (deg === 1 ? '' : 's') + '</div>' +
+        '</button>';
+    });
+    listEl.innerHTML = html;
+  }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
+  function openTopic(id) {
+    var n = nodes.find(function (x) { return x.id === id; });
+    if (!n) return;
+    var c = clusterMap[n.zone];
+    var links = (adj[n.id] || []).map(function (oid) {
+      var o = nodes.find(function (x) { return x.id === oid; });
+      return o ? { id: oid, title: o.title, why: reasons[[id, oid].sort().join("|")] || "" } : null;
+    }).filter(Boolean);
+    var html = '<span class="zone-pill" style="--c:' + (c ? c.color : "#fff") + '">' + esc(c ? c.label : n.zone) + '</span>' +
+      '<h2>' + esc(n.title) + '</h2>' +
+      (n.context ? '<p class="context">' + esc(n.context) + '</p>' : '') +
+      (n.weird ? '<div class="weird">' + esc(n.weird) + '</div>' : '') +
+      '<div class="links-label">Connections (' + links.length + ')</div>';
+    links.forEach(function (l) {
+      html += '<button class="link" data-id="' + l.id + '"><div>' + esc(l.title) + '</div>' +
+        (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + '</button>';
+    });
+    sheetContent.innerHTML = html;
+    sheet.hidden = false;
+    sheet.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeSheet() {
+    sheet.classList.remove("open");
+    sheet.hidden = true;
+    document.body.style.overflow = "";
+  }
+  chipsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    active = btn.dataset.id || null;
+    renderChips();
+    renderList();
+  });
+  listEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".item");
+    if (btn) openTopic(btn.dataset.id);
+  });
+  sheet.addEventListener("click", function (e) {
+    if (e.target.id === "close" || e.target === sheet) closeSheet();
+    var link = e.target.closest(".link");
+    if (link) openTopic(link.dataset.id);
+  });
+  searchEl.addEventListener("input", function () {
+    query = searchEl.value.trim().toLowerCase();
+    renderList();
+  });
+  renderChips();
+  renderList();
+})();
+</script>
+</body>
+</html>
