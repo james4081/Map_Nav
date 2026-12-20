@@ -48,8 +48,10 @@
   var activeDomain = null;     // null = all
   var selectedId = null;
   var webHubId = null;         // null = 10-domain overview; string = focused hub node
+  var webFilter = "all";       // "all" | "cross" | "deeper"
   var webPath = [];            // breadcrumb path inside Connection Web
   var activeTrail = null;      // { trail, index }
+  var lastTriggerEl = null;    // for clean keyboard focus restoration
 
   var visited = new Set();
   var historyTrail = [];
@@ -113,6 +115,31 @@
   });
 
   /* ==================== VIEW 1: ICEBERG EXPLORER ==================== */
+  function buildStarterChips() {
+    var box = $("starter-chips");
+    if (!box) return;
+    box.innerHTML = "";
+    var picks = [
+      { id: "canaanites_baal_moloch", label: "Canaanites, Baal & Moloch" },
+      { id: "epstein_network", label: "Jeffrey Epstein & Elite Ties" },
+      { id: "cult_psychology", label: "Cult Mechanics (BITE)" },
+      { id: "mkultra", label: "MK-Ultra (Declassified)" },
+      { id: "templars", label: "Knights Templar" },
+      { id: "area51", label: "Area 51" }
+    ];
+    picks.forEach(function (item) {
+      var n = nodes.get(item.id);
+      if (!n) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "starter-chip";
+      btn.style.setProperty("--sc", zoneInfo(n.zone).color);
+      btn.textContent = item.label + " →";
+      btn.addEventListener("click", function () { openDossier(n.id); });
+      box.appendChild(btn);
+    });
+  }
+
   function buildDomainPills() {
     var box = $("domain-pills");
     box.innerHTML = "";
@@ -320,8 +347,22 @@
 
     var zi = zoneInfo(n.zone);
     var ti = tierInfo(n.depth);
-    var nbs = Array.from(adj.get(id) || []).map(function (tid) { return nodes.get(tid); }).filter(Boolean)
+    var allNbs = Array.from(adj.get(id) || []).map(function (tid) { return nodes.get(tid); }).filter(Boolean)
       .sort(function (a, b) { return zoneInfo(a.zone).order - zoneInfo(b.zone).order || a.title.localeCompare(b.title); });
+
+    var nbs = allNbs.filter(function (t) {
+      if (webFilter === "cross") return t.zone !== n.zone;
+      if (webFilter === "deeper") return t.depth > n.depth;
+      return true;
+    });
+    if (!nbs.length && webFilter !== "all") {
+      // Gracefully show all if current filter yields 0 for this hub
+      webFilter = "all";
+      document.querySelectorAll(".wfilter-chip").forEach(function (c) { c.classList.toggle("active", c.dataset.wfilter === "all"); });
+      nbs = allNbs;
+    }
+    var cntEl = $("web-filter-count");
+    if (cntEl) cntEl.textContent = "Showing " + nbs.length + " of " + allNbs.length + " links";
 
     // Render Center Hub Card
     var center = $("web-center");
@@ -335,7 +376,7 @@
       '<div class="hub-top"><span class="hub-badge"></span><span class="hub-tier">TIER ' + n.depth + ' · ' + ti.name + '</span></div>' +
       '<h2 class="hub-title"></h2>' +
       '<p class="hub-context"></p>' +
-      '<div class="hub-foot">' + nbs.length + ' direct red-string connection' + (nbs.length === 1 ? '' : 's') + ' · Click to inspect dossier</div>';
+      '<div class="hub-foot">' + allNbs.length + ' direct red-string connection' + (allNbs.length === 1 ? '' : 's') + ' · Click to inspect dossier</div>';
     hub.querySelector(".hub-badge").textContent = zi.label;
     hub.querySelector(".hub-title").textContent = n.title;
     hub.querySelector(".hub-context").textContent = n.weird || n.context;
@@ -348,17 +389,18 @@
     nbs.forEach(function (t, idx) {
       var tzi = zoneInfo(t.zone);
       var why = reasons.get([id, t.id].sort().join("|")) || t.sub;
+      var isCross = t.zone !== n.zone;
       var card = document.createElement("button");
       card.type = "button";
       card.className = "spoke-card";
       card.dataset.idx = idx;
       card.style.setProperty("--zc", tzi.color);
       card.innerHTML =
-        '<div class="spoke-top"><span class="spoke-zone"></span><span class="spoke-tier">TIER ' + t.depth + '</span></div>' +
+        '<div class="spoke-top"><span class="spoke-zone"></span>' + (isCross ? '<span class="spoke-bridge-tag">Cross-Domain</span>' : '<span class="spoke-tier">TIER ' + t.depth + '</span>') + '</div>' +
         '<h3 class="spoke-title"></h3>' +
         '<p class="spoke-reason"></p>' +
         '<span class="spoke-cta">Follow red string →</span>';
-      card.querySelector(".spoke-zone").textContent = tzi.short;
+      card.querySelector(".spoke-zone").textContent = tzi.short + " · T" + t.depth;
       card.querySelector(".spoke-title").textContent = t.title;
       card.querySelector(".spoke-reason").textContent = why;
       card.addEventListener("mouseenter", function () {
@@ -411,6 +453,13 @@
   $("web-random-btn").addEventListener("click", function () {
     var pick = D.nodes[Math.floor(Math.random() * D.nodes.length)];
     focusWebOn(pick.id, true);
+  });
+  document.querySelectorAll(".wfilter-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      webFilter = chip.dataset.wfilter;
+      document.querySelectorAll(".wfilter-chip").forEach(function (x) { x.classList.toggle("active", x === chip); });
+      if (webHubId) focusWebOn(webHubId, false);
+    });
   });
 
   /* ==================== VIEW 3: CURATED RABBIT HOLE TRAILS ==================== */
@@ -514,6 +563,7 @@
   function openDossier(id) {
     var n = nodes.get(id);
     if (!n) return;
+    if (document.activeElement && !document.activeElement.closest("#inspector")) lastTriggerEl = document.activeElement;
     selectedId = id;
     recordVisit(id);
     setDepthAtmosphere(n.depth);
@@ -666,6 +716,10 @@
     insBackdrop.hidden = true;
     document.querySelectorAll(".dossier-card.active-card").forEach(function (c) { c.classList.remove("active-card"); });
     if (currentView === "web" && webHubId) requestAnimationFrame(drawWebStrings);
+    if (lastTriggerEl && document.body.contains(lastTriggerEl)) {
+      try { lastTriggerEl.focus({ preventScroll: true }); } catch (e) {}
+      lastTriggerEl = null;
+    }
   }
 
   $("ins-close").addEventListener("click", closeDossier);
@@ -807,14 +861,21 @@
     else if (e.key === "Escape") { closeDossier(); }
   });
 
-  // Video play
+  // Smooth-fade video once decoded so LCP renders instantaneously over glacial fallback
   var bgVideo = $("bg-video");
   if (bgVideo) {
     bgVideo.muted = true;
+    var showVid = function () { bgVideo.classList.add("ready"); };
+    if (bgVideo.readyState >= 2) showVid();
+    else {
+      bgVideo.addEventListener("loadeddata", showVid, { once: true });
+      bgVideo.addEventListener("canplay", showVid, { once: true });
+    }
     var pr = bgVideo.play(); if (pr && pr.catch) pr.catch(function () {});
   }
 
   /* ==================== INIT ==================== */
+  buildStarterChips();
   buildDomainPills();
   renderIceberg();
   renderWebDomains();

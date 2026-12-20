@@ -4,27 +4,31 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#04070d" />
-<meta name="description" content="THE ICEBERG: Interactive Connection Atlas of 164 conspiracies, world religions, esoteric traditions, and cults over an iceberg backdrop." />
+<meta name="theme-color" content="#03060c" />
+<meta name="description" content="THE ICEBERG: Interactive Connection Atlas of 164 conspiracies, world religions, esoteric traditions, and documented cults over an iceberg backdrop." />
 <title>THE ICEBERG // Conspiracy, Religions &amp; Cults Atlas</title>
-<link rel="stylesheet" href="styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" />
+<link rel="stylesheet" href="styles.css" fetchpriority="high" />
 </head>
 <body class="view-iceberg depth-1">
 <a class="skip-link" href="#workspace">Skip to content</a>
 
-<!-- Living Iceberg Video Backdrop -->
-<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+<!-- Instant Glacial Backdrop + Smooth-Fade Living Iceberg Video -->
+<div id="bg-fallback" aria-hidden="true"></div>
+<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
 <div id="bg-shade" aria-hidden="true"></div>
 <div id="bg-depth-tint" aria-hidden="true"></div>
 
-<!-- ==================== CLEAN SINGLE-ROW HEADER ==================== -->
+<!-- ==================== SLICK FLOATING GLASS HEADER ==================== -->
 <header class="topbar" role="banner">
-  <button id="brand-home" class="brand" type="button" title="Back to top">
+  <button id="brand-home" class="brand" type="button" aria-label="THE ICEBERG — Return to Iceberg home">
     <span class="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 28 28" fill="none">
-        <path d="M14 2L22 12H6L14 2Z" fill="rgba(140,224,255,0.92)" stroke="#8ce0ff" stroke-width="1.2"/>
-        <path d="M4 13.5H24" stroke="#ff4d6d" stroke-width="1.5" stroke-dasharray="2 2"/>
-        <path d="M6.5 15L14 26L21.5 15H6.5Z" fill="rgba(77,168,255,0.38)" stroke="#4da8ff" stroke-width="1.2"/>
+        <path d="M14 2L22 12H6L14 2Z" fill="rgba(140,224,255,0.95)" stroke="#a8ecff" stroke-width="1.2"/>
+        <path d="M3.5 13.5H24.5" stroke="#ff4d6d" stroke-width="1.6" stroke-dasharray="2.5 2"/>
+        <path d="M6.5 15L14 26L21.5 15H6.5Z" fill="rgba(77,168,255,0.4)" stroke="#5cb8ff" stroke-width="1.2"/>
       </svg>
     </span>
     <span class="brand-title">THE ICEBERG</span>
@@ -32,40 +36,41 @@
 
   <!-- 3 Clear Views -->
   <nav class="view-switcher" role="tablist" aria-label="Main views">
-    <button type="button" class="view-tab" role="tab" data-view="iceberg" aria-selected="true">
+    <button type="button" class="view-tab" role="tab" data-view="iceberg" aria-selected="true" aria-controls="view-iceberg">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2L16 9H4L10 2Z"/><path d="M2 10.5H18" stroke-dasharray="2 2"/><path d="M4.5 12L10 18.5L15.5 12H4.5Z"/></svg>
       <span>Iceberg</span>
     </button>
-    <button type="button" class="view-tab" role="tab" data-view="web" aria-selected="false">
+    <button type="button" class="view-tab" role="tab" data-view="web" aria-selected="false" aria-controls="view-web">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><circle cx="4" cy="5" r="1.8"/><circle cx="16" cy="5" r="1.8"/><circle cx="4" cy="15" r="1.8"/><circle cx="16" cy="15" r="1.8"/><path d="M8 8.5L5.5 6.3M12 8.5L14.5 6.3M8 11.5L5.5 13.7M12 11.5L14.5 13.7"/></svg>
       <span>Connection Web</span>
     </button>
-    <button type="button" class="view-tab" role="tab" data-view="trails" aria-selected="false">
+    <button type="button" class="view-tab" role="tab" data-view="trails" aria-selected="false" aria-controls="view-trails">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15C6 15 6 5 10 5C14 5 14 15 17 15"/><circle cx="3" cy="15" r="1.8"/><circle cx="10" cy="5" r="1.8"/><circle cx="17" cy="15" r="1.8"/></svg>
       <span>Rabbit Holes</span>
     </button>
   </nav>
 
-  <!-- Spacious Live Search -->
+  <!-- Modern Search Bar with Shortcut Hint -->
   <div class="search-wrap" role="search">
     <label class="sr-only" for="search">Search all 164 dossiers, religions, cults and connections</label>
     <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 topics, religions, cults… ( / )" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
-    <div id="search-results" class="search-dropdown" role="listbox" hidden></div>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search 164 dossiers, religions, cults…" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
+    <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    <div id="search-results" class="search-dropdown" role="listbox" aria-label="Search suggestions" hidden></div>
   </div>
 
-  <!-- Minimal Clean Actions -->
+  <!-- Minimal Sleek Utility Actions -->
   <div class="toolbar">
-    <button id="btn-random" class="btn accent-btn" type="button" title="Jump into a random topic">
+    <button id="btn-random" class="btn accent-btn" type="button" aria-label="Jump into a random topic" title="Jump into a random topic">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h3.5l7 8H17M17 6h-3.5l-1.8 2M3 14h3.5l1.8-2M14.5 3.5L17 6l-2.5 2.5M14.5 11.5L17 14l-2.5 2.5"/></svg>
-      <span class="btn-lbl">Random</span>
+      <span class="btn-lbl">Surprise Dive</span>
     </button>
     <button id="btn-chart" class="btn hide-mobile" type="button" title="View original Follow the White Rabbit reference chart">Chart</button>
-    <button id="btn-journey" class="btn journey-pill" type="button" title="Your explored dossiers and breadcrumb trail">
+    <button id="btn-journey" class="btn journey-pill" type="button" aria-label="Your explored dossiers and breadcrumb trail" title="Your explored dossiers and breadcrumb trail">
       <span class="journey-dot" aria-hidden="true"></span>
       <span id="journey-stat">0/164</span>
     </button>
-    <button id="btn-contrast" class="btn toggle hide-mobile" type="button" aria-pressed="false" title="Toggle high contrast">HC</button>
+    <button id="btn-contrast" class="btn toggle hide-mobile" type="button" aria-pressed="false" aria-label="Toggle high contrast mode" title="Toggle high contrast mode">HC</button>
   </div>
 </header>
 
@@ -74,7 +79,7 @@
 
   <main id="workspace" class="workspace" tabindex="-1">
 
-    <!-- Active Guided Trail Banner (clean inline bar, never occludes anything) -->
+    <!-- Active Guided Trail Inline Banner (never overlaps content or dossier) -->
     <div id="trail-bar" class="trail-bar" role="region" aria-label="Active rabbit hole trail" hidden>
       <div class="trail-bar-main">
         <span class="trail-bar-badge">GUIDED TRAIL</span>
@@ -93,13 +98,28 @@
     </div>
 
     <!-- ==================== VIEW 1: ICEBERG EXPLORER (DEFAULT) ==================== -->
-    <section id="view-iceberg" class="view-section">
+    <section id="view-iceberg" class="view-section" aria-labelledby="iceberg-heading">
       <div class="hero-card">
-        <div class="hero-kicker">164 DOSSIERS · 442 CONNECTIONS · 10 DOMAINS · SURFACE TO ABYSS</div>
-        <h1 class="hero-title">Descend The Iceberg</h1>
-        <p class="hero-sub">Explore conspiracies, world religions, esoteric traditions, and documented cults—arranged cleanly from mainstream public record at the sunlit surface down into the deepest abyssal lore. Click any card to inspect its dossier, trace its red-string web, or verify it online.</p>
+        <div class="hero-top-row">
+          <div class="hero-copy">
+            <div class="hero-kicker">INTERACTIVE CONNECTION ATLAS · SURFACE TO ABYSS</div>
+            <h1 id="iceberg-heading" class="hero-title">Descend The Iceberg</h1>
+            <p class="hero-sub">Trace conspiracies, major world religions, esoteric lineages, and documented cults—from sunlit public record down into the deepest abyssal lore. Click any dossier to inspect its red-string web or verify primary sources online.</p>
+          </div>
+          <div class="hero-stats" aria-label="Atlas overview">
+            <div class="stat-box"><span class="stat-num">164</span><span class="stat-lbl">Dossiers</span></div>
+            <div class="stat-box"><span class="stat-num">442</span><span class="stat-lbl">Red Strings</span></div>
+            <div class="stat-box"><span class="stat-num">10</span><span class="stat-lbl">Guided Trails</span></div>
+          </div>
+        </div>
 
-        <!-- Clean Filter Bar (Domains + Quick Depth Jump) -->
+        <!-- Quick Hook: Popular Starting Rabbit Holes -->
+        <div class="starter-row" aria-label="Popular starting points">
+          <span class="starter-lbl">JUMP STRAIGHT IN:</span>
+          <div id="starter-chips" class="starter-chips"></div>
+        </div>
+
+        <!-- Clean Filter Bar (Domains + Depth Tier Jump) -->
         <div class="filter-block">
           <div id="domain-pills" class="pill-row" role="group" aria-label="Filter by domain"></div>
           <div id="tier-jumps" class="tier-jump-row" role="navigation" aria-label="Jump to depth tier"></div>
@@ -109,9 +129,8 @@
       <div id="iceberg-tiers" class="iceberg-tiers"></div>
     </section>
 
-    <!-- ==================== VIEW 2: CLEAN RADIAL CONNECTION WEB ==================== -->
-    <section id="view-web" class="view-section" hidden>
-      <!-- Breadcrumb path as user hops from link to link -->
+    <!-- ==================== VIEW 2: HUB-AND-SPOKE RED-STRING WEB ==================== -->
+    <section id="view-web" class="view-section" aria-label="Connection Web" hidden>
       <div class="web-topbar">
         <div class="web-crumbs-wrap">
           <span class="web-crumbs-lbl">YOUR PATH:</span>
@@ -126,26 +145,36 @@
       <!-- Mode A: 10-Domain Clean Overview Grid -->
       <div id="web-domains" class="web-domains"></div>
 
-      <!-- Mode B: Clean Focused Radial / Hub-and-Spoke Red-String Web -->
+      <!-- Mode B: Clean Focused Hub-and-Spoke Red-String Web -->
       <div id="web-focus" class="web-focus" hidden>
+        <div class="web-filter-bar" role="group" aria-label="Filter visible connections">
+          <button type="button" class="wfilter-chip active" data-wfilter="all">All Connected</button>
+          <button type="button" class="wfilter-chip" data-wfilter="cross">Cross-Domain Bridges</button>
+          <button type="button" class="wfilter-chip" data-wfilter="deeper">Deeper Tiers Only</button>
+          <span id="web-filter-count" class="wfilter-count"></span>
+        </div>
         <div id="web-stage" class="web-stage">
           <svg id="web-svg" class="web-svg" aria-hidden="true"></svg>
           <div id="web-center" class="web-center"></div>
           <div id="web-neighbors" class="web-neighbors"></div>
         </div>
-        <p class="web-tip">Click any connected card to follow that red string and re-center the web — or click the center hub to read its full dossier.</p>
+        <p class="web-tip">Click any connected card to follow that red string and re-center the web — or click the top hub to open its full dossier.</p>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: RABBIT HOLE TRAILS & COMPASS ==================== -->
-    <section id="view-trails" class="view-section" hidden>
+    <!-- ==================== VIEW 3: RABBIT HOLE TRAILS ==================== -->
+    <section id="view-trails" class="view-section" aria-labelledby="trails-heading" hidden>
       <div class="hero-card">
-        <div class="hero-kicker">10 CURATED JOURNEYS · STEP-BY-STEP GUIDED EXPLORATION</div>
-        <h1 class="hero-title">Follow the Red String</h1>
-        <p class="hero-sub">Pick a guided trail below to walk step by step through ancient roots, world religions, cults, declassified intelligence files, secret societies, and frontier tech.</p>
-        <div class="hero-actions">
-          <button id="trails-open-chart" class="btn primary-red" type="button">View Original Reference Chart ↗</button>
-          <button id="trails-random" class="btn accent-btn" type="button">Surprise Me — Random Topic</button>
+        <div class="hero-top-row">
+          <div class="hero-copy">
+            <div class="hero-kicker">10 CURATED JOURNEYS · STEP-BY-STEP DESCENT</div>
+            <h2 id="trails-heading" class="hero-title">Follow the Red String</h2>
+            <p class="hero-sub">Not sure where to begin? Launch any curated journey to walk step by step across ancient myths, world religions, high-control cults, declassified archives, secret societies, and black-budget tech.</p>
+          </div>
+          <div class="hero-actions-col">
+            <button id="trails-open-chart" class="btn primary-red" type="button">View Original Chart ↗</button>
+            <button id="trails-random" class="btn accent-btn" type="button">Surprise Dive</button>
+          </div>
         </div>
       </div>
       <div id="trails-grid" class="trails-grid"></div>
@@ -165,7 +194,7 @@
       </div>
       <div class="ins-header-actions">
         <button id="ins-open-web" class="btn small accent-btn" type="button" title="Visualise this topic's red-string connection web">Web →</button>
-        <button id="ins-close" class="btn icon small" type="button" aria-label="Close dossier (Esc)">✕</button>
+        <button id="ins-close" class="btn icon small" type="button" aria-label="Close dossier (Escape)">✕</button>
       </div>
     </div>
 
@@ -174,7 +203,7 @@
       <p id="ins-meta-line" class="ins-meta-line"></p>
     </div>
 
-    <div class="ins-tabs" role="tablist" aria-label="Dossier tabs">
+    <div class="ins-tabs" role="tablist" aria-label="Dossier sections">
       <button type="button" class="ins-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview">Dossier</button>
       <button type="button" class="ins-tab" id="tab-links" role="tab" aria-selected="false" aria-controls="panel-links">Links <span id="tab-links-count" class="tcnt">0</span></button>
       <button type="button" class="ins-tab" id="tab-religious" role="tab" aria-selected="false" aria-controls="panel-religious">Faiths <span id="tab-religious-count" class="tcnt">0</span></button>
@@ -207,7 +236,7 @@
         </div>
 
         <section class="ins-next-hops" aria-label="Recommended next rabbit holes">
-          <p class="ins-keywords-label">Where To Go Next</p>
+          <p class="ins-keywords-label">Push Deeper — Recommended Next Hops</p>
           <div id="ins-hops-list" class="ins-hops-list"></div>
         </section>
       </div>
@@ -225,7 +254,7 @@
 
       <!-- TAB 4: VERIFIED ONLINE RESEARCH -->
       <div id="panel-sources" class="ins-panel" role="tabpanel" aria-labelledby="tab-sources" hidden>
-        <p class="ins-sources-intro">Direct encyclopedias, declassified FOIA archives, and academic search links for this topic.</p>
+        <p class="ins-sources-intro">Direct encyclopedias, declassified FOIA archives, and academic search engines for this dossier.</p>
         <div id="ins-sources" class="ins-sources-list"></div>
         <div class="ins-deep-search">
           <p class="ins-keywords-label">Search External Archives</p>
@@ -241,7 +270,7 @@
 <dialog id="journey-dialog" class="modal-dialog" aria-labelledby="journey-title">
   <div class="modal-head">
     <div>
-      <span class="modal-kicker">EXPLORATION TRACKER</span>
+      <span class="modal-kicker">EXPLORATION TELEMETRY</span>
       <h2 id="journey-title">Your Rabbit Hole Journey</h2>
     </div>
     <button type="button" class="btn icon small" data-close="journey-dialog" aria-label="Close">✕</button>
@@ -264,13 +293,13 @@
 <dialog id="chart-dialog" class="modal-dialog chart-dialog" aria-labelledby="chart-title">
   <div class="modal-head">
     <div>
-      <span class="modal-kicker">ORIGINAL INSPIRATION · DYLAN LOUIS MONROE (2017)</span>
+      <span class="modal-kicker">SOURCE INSPIRATION · DYLAN LOUIS MONROE (2017)</span>
       <h2 id="chart-title">Follow the White Rabbit — Reference Chart</h2>
     </div>
     <button type="button" class="btn icon small" data-close="chart-dialog" aria-label="Close">✕</button>
   </div>
   <div class="chart-img-wrap">
-    <img src="reference-chart.jpg" alt="Follow the White Rabbit connection chart" loading="lazy" />
+    <img src="reference-chart.jpg" alt="Follow the White Rabbit connection chart" loading="lazy" width="1200" height="1600" />
   </div>
   <div class="modal-foot">
     <a class="btn" href="reference-chart.jpg" target="_blank" rel="noopener">Open Full Resolution ↗</a>
@@ -281,19 +310,19 @@
 <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
 <nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
   <button type="button" class="mnav-btn active" data-view="iceberg" aria-pressed="true">
-    <svg viewBox="0 0 20 20"><path d="M10 2L16 9H4L10 2Z"/><path d="M2 10.5H18" stroke-dasharray="2 2"/><path d="M4.5 12L10 18.5L15.5 12H4.5Z"/></svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2L16 9H4L10 2Z"/><path d="M2 10.5H18" stroke-dasharray="2 2"/><path d="M4.5 12L10 18.5L15.5 12H4.5Z"/></svg>
     <span>Iceberg</span>
   </button>
   <button type="button" class="mnav-btn" data-view="web" aria-pressed="false">
-    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><circle cx="4" cy="5" r="1.8"/><circle cx="16" cy="5" r="1.8"/><circle cx="4" cy="15" r="1.8"/><circle cx="16" cy="15" r="1.8"/><path d="M8 8.5L5.5 6.3M12 8.5L14.5 6.3M8 11.5L5.5 13.7M12 11.5L14.5 13.7"/></svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><circle cx="4" cy="5" r="1.8"/><circle cx="16" cy="5" r="1.8"/><circle cx="4" cy="15" r="1.8"/><circle cx="16" cy="15" r="1.8"/><path d="M8 8.5L5.5 6.3M12 8.5L14.5 6.3M8 11.5L5.5 13.7M12 11.5L14.5 13.7"/></svg>
     <span>Web</span>
   </button>
   <button type="button" class="mnav-btn" data-view="trails" aria-pressed="false">
-    <svg viewBox="0 0 20 20"><path d="M3 15C6 15 6 5 10 5C14 5 14 15 17 15"/><circle cx="3" cy="15" r="1.8"/><circle cx="10" cy="5" r="1.8"/><circle cx="17" cy="15" r="1.8"/></svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15C6 15 6 5 10 5C14 5 14 15 17 15"/><circle cx="3" cy="15" r="1.8"/><circle cx="10" cy="5" r="1.8"/><circle cx="17" cy="15" r="1.8"/></svg>
     <span>Trails</span>
   </button>
   <button type="button" class="mnav-btn" id="mnav-chart">
-    <svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 13l3-3 2 2 3-4"/></svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 13l3-3 2 2 3-4"/></svg>
     <span>Chart</span>
   </button>
 </nav>
