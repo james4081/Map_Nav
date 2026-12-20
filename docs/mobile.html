@@ -5,31 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Topic Network</title>
+<title>Follow the White Rabbit</title>
 <style>
   :root {
-    --bg: #07080c;
-    --surface: #11131a;
-    --line: #232736;
-    --text: #f5f7fa;
-    --text-2: #b8c0d0;
-    --text-3: #8d96a8;
+    --bg: #05060a;
+    --surface: #0c0e14;
+    --line: rgba(220,220,230,.14);
+    --text: #f2f3f7;
+    --text-2: #b0b6c4;
+    --text-3: #7a8190;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
-  body { padding-top: var(--safe-top); padding-bottom: var(--safe-bot); }
-  header {
-    position: sticky; top: 0; z-index: 5;
-    padding: 12px 14px 10px;
-    background: rgba(7,8,12,.96);
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+  body { padding-bottom: calc(24px + var(--safe-bot)); }
+  .hero {
+    position: relative;
+    height: 200px;
+    background: radial-gradient(ellipse at 50% 40%, #12161f 0%, #05060a 70%);
+    overflow: hidden;
     border-bottom: 1px solid var(--line);
   }
-  h1 { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+  .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-text {
+    position: absolute; bottom: 14px; left: 16px; right: 16px; z-index: 2;
+  }
+  .hero-text h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+  .hero-text p { margin: 4px 0 0; font-size: 12.5px; color: var(--text-2); }
+  .search-wrap { padding: 12px 14px 4px; }
   #search {
-    width: 100%; height: 44px; border-radius: 12px;
+    width: 100%; height: 44px; border-radius: 10px;
     border: 1px solid var(--line); background: var(--surface);
     color: var(--text); font: inherit; padding: 0 14px;
   }
@@ -39,60 +45,103 @@
   }
   .clusters::-webkit-scrollbar { display: none; }
   .chip {
-    flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 999px;
+    flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 8px;
     border: 1px solid var(--line); background: var(--surface);
-    color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
+    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600;
     display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
-  .chip[aria-pressed="true"] { border-color: var(--c); color: #fff; background: color-mix(in srgb, var(--c) 22%, #11131a); }
-  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-  .list { padding: 4px 14px 80px; }
+  .chip[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, #0c0e14); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .list { padding: 4px 14px 20px; }
   .item {
     width: 100%; text-align: left; background: var(--surface);
-    border: 1px solid var(--line); border-radius: 14px;
+    border: 1px solid var(--line); border-radius: 10px;
     padding: 12px 14px; margin: 0 0 8px; color: var(--text); font: inherit;
+    position: relative;
   }
-  .item .title { font-weight: 650; font-size: 15.5px; }
-  .item .sub { color: var(--text-2); font-size: 13px; margin-top: 3px; }
-  .item .meta { color: var(--text-3); font-size: 12px; margin-top: 6px; }
+  .item::before {
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+    background: var(--c, #666); border-radius: 2px;
+  }
+  .item .title { font-weight: 650; font-size: 15px; letter-spacing: .02em; }
+  .item .sub { color: var(--text-2); font-size: 12.5px; margin-top: 3px; }
+  .item .meta { color: var(--text-3); font-size: 11.5px; margin-top: 5px; }
   .empty { color: var(--text-3); text-align: center; padding: 40px 10px; }
   .sheet {
-    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20;
+    position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 20;
     display: none; align-items: flex-end;
   }
   .sheet.open { display: flex; }
   .sheet-body {
-    width: 100%; max-height: 82vh; overflow: auto;
-    background: #0e1016; border-radius: 18px 18px 0 0;
-    padding: 14px 16px calc(18px + var(--safe-bot));
+    width: 100%; max-height: 88vh; overflow: auto;
+    background: #0a0c12; border-radius: 16px 16px 0 0;
+    padding: 16px 16px calc(18px + var(--safe-bot));
+    border-top: 1px solid var(--line);
   }
-  .sheet h2 { margin: 0 28px 8px 0; font-size: 20px; line-height: 1.25; }
+  .sheet h2 { margin: 0 36px 6px 0; font-size: 19px; line-height: 1.25; letter-spacing: .02em; }
   .close {
     position: absolute; top: 12px; right: 12px;
-    width: 36px; height: 36px; border-radius: 10px;
-    border: 1px solid var(--line); background: #1a1d28; color: #fff; font-size: 18px;
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--line); background: #161922; color: #fff; font-size: 18px;
   }
   .zone-pill {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    font-size: 12px; font-weight: 650; margin-bottom: 8px;
+    display: inline-block; padding: 2px 9px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 650; margin-bottom: 8px;
     border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
-    color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+    color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent);
   }
-  .context { margin: 0 0 12px; color: var(--text); }
-  .weird { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border-left: 3px solid var(--c); color: var(--text-2); font-size: 14.5px; }
-  .links-label { margin: 14px 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .context { margin: 0 0 10px; color: var(--text); font-size: 14.5px; }
+  .weird {
+    margin: 0 0 12px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(255,255,255,.04); border-left: 3px solid #c8c8d0;
+    color: var(--text-2); font-size: 14px;
+  }
+  .links-label { margin: 14px 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
   .link {
-    width: 100%; text-align: left; background: #161925; border: 1px solid var(--line);
-    border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; color: var(--text); font: inherit;
+    width: 100%; text-align: left; background: #12141c;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; margin: 0 0 6px; color: var(--text); font: inherit;
   }
   .link .why { color: var(--text-3); font-size: 12.5px; margin-top: 3px; }
+  .extra {
+    margin: 10px 0; padding: 12px; border-radius: 8px;
+    background: rgba(255,255,255,.03); border: 1px solid var(--line);
+    font-size: 13.5px; color: var(--text-2); line-height: 1.45;
+  }
+  .extra strong { color: #e8e8f0; display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .warn { font-size: 11.5px; color: var(--text-3); margin-top: 8px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Topic Network</h1>
-  <input id="search" type="search" placeholder="Search topics…" autocomplete="off" />
-</header>
+<div class="hero">
+  <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0f6ff"/>
+        <stop offset="100%" stop-color="#b8d0e8"/>
+      </linearGradient>
+      <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(140,180,220,.25)"/>
+        <stop offset="100%" stop-color="rgba(40,80,120,.05)"/>
+      </linearGradient>
+    </defs>
+    <g stroke="rgba(200,210,230,.08)" stroke-width="0.6" fill="none">
+      <path d="M40 40 Q120 80 200 50 T360 70"/>
+      <path d="M20 120 Q100 60 180 140 T380 100"/>
+      <path d="M60 160 Q160 100 240 170 T380 150"/>
+    </g>
+    <polygon points="200,28 248,88 152,88" fill="url(#ice)"/>
+    <line x1="0" y1="88" x2="400" y2="88" stroke="rgba(180,210,240,.35)" stroke-width="1"/>
+    <polygon points="152,88 248,88 290,180 110,180" fill="url(#deep)"/>
+  </svg>
+  <div class="hero-text">
+    <h1>FOLLOW THE WHITE RABBIT</h1>
+    <p>Most of the chart sits under the waterline.</p>
+  </div>
+</div>
+<div class="search-wrap">
+  <input id="search" type="search" placeholder="Search the chart…" autocomplete="off" />
+</div>
 <div id="clusters" class="clusters"></div>
 <div id="list" class="list"></div>
 <div id="sheet" class="sheet" hidden>
@@ -106,12 +155,49 @@
 (function () {
   var D = window.BOARD_DATA;
   if (!D) { document.body.innerHTML = "<p style='padding:20px'>Data missing.</p>"; return; }
+  var EXTRA = {
+    satanism: {
+      title: "Baal, Moloch, Canaan",
+      body: "Baal was a Northwest Semitic title for storm and fertility gods; the Hebrew Bible treats Baal worship as the chief rival to Yahwism in Canaan. Moloch (Molech) is named in Leviticus 18:21 and 20:2\u20135 in bans on passing children through fire. Scholars disagree whether Moloch was a distinct deity or a term for a sacrificial rite. Archaeology has not confirmed a widespread Canaanite cult under that exact name. Later Christian and occult writers collapsed Baal, Moloch and Babylon into a single 'pagan devil' archetype. Modern conspiracy material claims these rites continue in secret; that claim is interpretive, not sourced in primary texts."
+    },
+    bohemian: {
+      title: "Owl and Moloch claims",
+      body: "Bohemian Grove's owl shrine and the annual Cremation of Care are documented; the 2000 Alex Jones footage made the rite public. Conspiracy writers equate the owl with Moloch or Canaanite sacrifice. The club describes the ceremony as symbolic. No public evidence supports literal child sacrifice at the Grove."
+    },
+    solomon: {
+      title: "Temple, Canaan and later use",
+      body: "The Hebrew Bible places Solomon's Temple in Jerusalem after the Israelite settlement of Canaan. The scale of the United Monarchy is debated archaeologically. Freemasonry later adopted the Temple pillars Boaz and Jachin. Some conspiracy narratives claim the site preserved Canaanite or Babylonian rites; these are modern overlays on sparse evidence."
+    },
+    maya: {
+      title: "Sacrifice parallels",
+      body: "Aztec sources and Spanish accounts describe large-scale human sacrifice, including heart extraction. Maya evidence is more mixed. Writers sometimes draw lines between Mesoamerican rites, biblical Moloch prohibitions and modern elite claims. The ancient practices are documented; the modern continuity is not."
+    },
+    pizzagate: {
+      title: "Adrenochrome",
+      body: "Adrenochrome is a real oxidation product of adrenaline, studied in the mid-20th century. The claim that elites harvest it from children for a drug or ritual effect is a modern internet theory with no supporting medical or law-enforcement evidence. It frequently appears with Pizzagate and QAnon material and recycles older blood-libel motifs. Treat it as a claim."
+    },
+    qanon: {
+      title: "Religious framing",
+      body: "QAnon uses Christian end-times language and sometimes equates opponents with satanic or Moloch worship. These are interpretive frames, not historical findings. Core predictions have not held."
+    },
+    khazarian: {
+      title: "Khazars and Israel claims",
+      body: "Medieval sources report that the Khazar elite converted to Judaism. The extent and genetic legacy are debated. 'Khazar Mafia' claims that modern Israel or Jewish institutions are secretly Khazar are not supported by mainstream history or genetics and often recast older antisemitic tropes."
+    },
+    protocols: {
+      title: "Documented forgery",
+      body: "The Protocols of the Elders of Zion is a forgery, largely plagiarised from an 1864 French satire, exposed in 1921. Later material sometimes cites it anyway. It is not evidence of a real plot."
+    },
+    crowley: {
+      title: "Do what thou wilt",
+      body: "Crowley's Thelema and the phrase 'Do what thou wilt' are documented. Conspiracy writers sometimes link him to Baal, Moloch or elite ritual circles. His writings are public; claims of ongoing secret networks built on them are speculative."
+    }
+  };
   var clusters = D.clusters.slice().sort(function (a, b) { return a.order - b.order; });
   var clusterMap = {};
   clusters.forEach(function (c) { clusterMap[c.id] = c; });
   var nodes = D.nodes.slice();
-  var adj = {};
-  var reasons = {};
+  var adj = {}, reasons = {};
   nodes.forEach(function (n) { adj[n.id] = []; });
   D.edges.forEach(function (e) {
     if (!adj[e[0]] || !adj[e[1]]) return;
@@ -119,17 +205,21 @@
     adj[e[1]].push(e[0]);
     reasons[[e[0], e[1]].sort().join("|")] = e[2] || "";
   });
-  var active = null;
-  var query = "";
+  var active = null, query = "";
   var listEl = document.getElementById("list");
   var chipsEl = document.getElementById("clusters");
   var searchEl = document.getElementById("search");
   var sheet = document.getElementById("sheet");
   var sheetContent = document.getElementById("sheet-content");
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
   function renderChips() {
     var html = '<button class="chip" data-id="" aria-pressed="' + (active === null ? "true" : "false") + '">All</button>';
     clusters.forEach(function (c) {
-      html += '<button class="chip" data-id="' + c.id + '" style="--c:' + c.color + '" aria-pressed="' + (active === c.id ? "true" : "false") + '"><span class="dot"></span>' + c.short + '</button>';
+      html += '<button class="chip" data-id="' + c.id + '" style="--c:' + c.color + '" aria-pressed="' + (active === c.id ? "true" : "false") + '"><span class="dot"></span>' + esc(c.short) + '</button>';
     });
     chipsEl.innerHTML = html;
   }
@@ -141,23 +231,17 @@
   }
   function renderList() {
     var shown = nodes.filter(matches);
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">No topics match.</div>'; return; }
+    if (!shown.length) { listEl.innerHTML = '<div class="empty">Nothing matches.</div>'; return; }
     var html = "";
     shown.forEach(function (n) {
       var c = clusterMap[n.zone];
       var deg = (adj[n.id] || []).length;
-      html += '<button class="item" data-id="' + n.id + '">' +
+      html += '<button class="item" data-id="' + n.id + '" style="--c:' + (c ? c.color : "#666") + '">' +
         '<div class="title">' + esc(n.title) + '</div>' +
         (n.sub ? '<div class="sub">' + esc(n.sub) + '</div>' : '') +
-        '<div class="meta">' + esc(c ? c.short : n.zone) + ' · ' + deg + ' link' + (deg === 1 ? '' : 's') + '</div>' +
-        '</button>';
+        '<div class="meta">' + esc(c ? c.short : n.zone) + ' \u00b7 ' + deg + ' link' + (deg === 1 ? '' : 's') + '</div></button>';
     });
     listEl.innerHTML = html;
-  }
-  function esc(s) {
-    return String(s || "").replace(/[&<>"]/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
-    });
   }
   function openTopic(id) {
     var n = nodes.find(function (x) { return x.id === id; });
@@ -170,12 +254,22 @@
     var html = '<span class="zone-pill" style="--c:' + (c ? c.color : "#fff") + '">' + esc(c ? c.label : n.zone) + '</span>' +
       '<h2>' + esc(n.title) + '</h2>' +
       (n.context ? '<p class="context">' + esc(n.context) + '</p>' : '') +
-      (n.weird ? '<div class="weird">' + esc(n.weird) + '</div>' : '') +
-      '<div class="links-label">Connections (' + links.length + ')</div>';
+      (n.weird ? '<div class="weird">' + esc(n.weird) + '</div>' : '');
+    if (EXTRA[id]) {
+      html += '<div class="extra"><strong>' + esc(EXTRA[id].title) + '</strong>' + esc(EXTRA[id].body) + '</div>';
+    }
+    if (n.religious && n.religious.length) {
+      html += '<div class="links-label">Religious & historical notes</div>';
+      n.religious.forEach(function (r) {
+        html += '<div class="extra"><strong>' + esc(r.tag) + '</strong>' + esc(r.note) + '</div>';
+      });
+    }
+    html += '<div class="links-label">Connections (' + links.length + ')</div>';
     links.forEach(function (l) {
       html += '<button class="link" data-id="' + l.id + '"><div>' + esc(l.title) + '</div>' +
         (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + '</button>';
     });
+    html += '<p class="warn">Claims on this chart are for exploration. Check primary sources before treating any link as established.</p>';
     sheetContent.innerHTML = html;
     sheet.hidden = false;
     sheet.classList.add("open");
