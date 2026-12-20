@@ -856,7 +856,7 @@
     } else if (view === "trails") {
       if (hint) hint.innerHTML = "Pick any guided Rabbit Hole Trail to trace the glowing red-string path step by step";
     } else if (view === "atlas") {
-      if (hint) hint.innerHTML = "Browse all 14 World Religions, 15 Esoteric Traditions, 16 Documented Cults &amp; 117 Follow-the-White-Rabbit Dossiers";
+      if (hint) hint.innerHTML = "Browse all 14 World Religions, 15 Esoteric Traditions, 16 Documented Cults &amp; 119 Follow-the-White-Rabbit Dossiers";
     }
     announce("Switched to " + view + " view.");
   }
