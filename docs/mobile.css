@@ -1,32 +1,36 @@
 /* ============================================================
-   iPhone / mobile UI — compact, touch-friendly, banner-free
+   iPhone / mobile UI — lighter, safer, touch-friendly
+   Desktop styles are unchanged.
    ============================================================ */
-@media (max-width: 900px) {
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
   :root {
-    --topbar-h: 56px;
+    --topbar-h: 52px;
     --zones-h: 40px;
-    --status-h: 30px;
+    --status-h: 28px;
+  }
+
+  /* Kill the expensive video and 3D compositing */
+  #bg-video { display: none !important; }
+  #bg-spot { display: none !important; }
+  .stage { perspective: none !important; transform-style: flat !important; }
+  .world, body.push-on .stage { will-change: auto !important; transform-style: flat !important; }
+  .topbar, .zones, .inspector, .dir-arrow, .minimap {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .topbar {
-    height: var(--topbar-h);
-    min-height: var(--topbar-h);
-    padding: 8px 10px;
-    gap: 8px;
+    height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+    gap: 6px;
     flex-wrap: nowrap;
   }
 
-  .search-wrap {
-    order: 0;
-    flex: 1 1 auto;
-    max-width: none;
-    min-width: 0;
-  }
-
+  .search-wrap { flex: 1 1 auto; max-width: none; min-width: 0; }
   #search {
     height: 40px;
-    font-size: 16px; /* prevents iOS zoom on focus */
-    padding: 0 70px 0 36px;
+    font-size: 16px;
+    padding: 0 64px 0 36px;
   }
 
   .toolbar {
@@ -40,35 +44,26 @@
   }
   .toolbar::-webkit-scrollbar { display: none; }
 
-  .btn {
-    height: 40px;
-    min-width: 40px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
+  .btn { height: 40px; min-width: 40px; padding: 0 10px; font-size: 13px; }
   .btn.icon { width: 40px; font-size: 18px; }
 
   .zones {
-    top: var(--topbar-h);
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
     height: var(--zones-h);
     padding: 0 8px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  .pill {
-    height: 32px;
-    padding: 0 10px 0 8px;
-    font-size: 12px;
-  }
+  .pill { height: 32px; padding: 0 10px 0 8px; font-size: 12px; }
 
   .statusbar {
+    height: calc(var(--status-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0 10px env(safe-area-inset-bottom, 0px);
     font-size: 11px;
-    padding: 0 10px;
-    height: var(--status-h);
   }
-  .hint { display: none; }
+  .hint, .renderer-badge, .mode-status { display: none !important; }
 
-  /* Inspector becomes a proper bottom sheet */
+  /* Bottom sheet inspector */
   .inspector {
     top: auto;
     bottom: 0;
@@ -76,99 +71,45 @@
     right: 0;
     width: 100%;
     max-width: 100%;
-    max-height: 62vh;
-    border-radius: 18px 18px 0 0;
+    max-height: 58vh;
+    border-radius: 16px 16px 0 0;
     border-left: none;
     border-right: none;
     border-bottom: none;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -12px 40px rgba(0,0,0,.75);
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px rgba(0,0,0,.8);
+    animation: none;
   }
 
-  /* Minimap smaller and lower */
-  .minimap-wrap {
-    left: 10px;
-    bottom: calc(var(--status-h) + 8px + env(safe-area-inset-bottom, 0px));
-  }
-  .minimap {
-    width: 140px;
-    height: 72px;
-  }
+  .minimap-wrap { display: none; }
 
-  /* Directional arrows — slightly smaller, avoid edges */
-  .dir-arrow {
-    width: 44px;
-    height: 44px;
-  }
-  .dir-up { top: calc(var(--topbar-h) + var(--zones-h) + 8px); }
-  .dir-down { bottom: calc(var(--status-h) + 10px + env(safe-area-inset-bottom, 0px)); }
+  .dir-arrow { width: 44px; height: 44px; }
+  .dir-up { top: calc(var(--topbar-h) + var(--zones-h) + env(safe-area-inset-top, 0px) + 8px); }
+  .dir-down { bottom: calc(var(--status-h) + env(safe-area-inset-bottom, 0px) + 10px); }
   .dir-left { left: 8px; }
   .dir-right { right: 8px; }
   body.inspector-open .dir-right { right: 8px; }
 
-  /* Cluster labels more readable but not huge */
-  .cluster-label { font-size: 22px; }
+  .cluster-label { font-size: 20px; }
   .cluster-desc { font-size: 13px; }
-  .cluster-order { width: 36px; height: 36px; font-size: 18px; }
-  .cluster-head { left: 16px; right: 16px; top: 14px; gap: 10px; }
-  .cluster-hint { right: 16px; bottom: 10px; font-size: 13px; }
+  .cluster-order { width: 34px; height: 34px; font-size: 17px; }
+  .cluster-head { left: 14px; right: 14px; top: 12px; gap: 10px; }
+  .cluster-hint { right: 14px; bottom: 8px; font-size: 13px; }
 
-  /* Cards stay usable when zoomed */
-  .card {
-    width: 220px;
-    height: 112px;
-    padding: 12px 12px 10px 14px;
-  }
+  .card { width: 210px; height: 108px; padding: 10px 12px 8px 14px; }
   .card-title { font-size: 14px; }
   .card-sub { font-size: 11.5px; }
 
-  /* Safe area for notched iPhones */
-  body {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-  .topbar {
-    padding-top: calc(8px + env(safe-area-inset-top, 0px));
-    height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
-  }
-  .zones { top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); }
+  .help { width: calc(100vw - 20px); max-width: 100%; margin: 10px; }
 }
 
 @media (max-width: 480px) {
-  :root {
-    --topbar-h: 52px;
-    --zones-h: 38px;
-  }
-
-  .topbar { padding: 6px 8px; gap: 6px; }
-  .toolbar .btn:not(.icon) { padding: 0 8px; font-size: 12px; }
-  .zoom-level { min-width: 40px; font-size: 11px; }
-
-  /* Hide less-critical toolbar items on very small screens to reduce clutter */
   #btn-sway, #btn-contrast, #btn-reset, .sep { display: none; }
-
-  .cluster-label { font-size: 18px; }
   .cluster-desc { display: none; }
-  .cluster-count { font-size: 13px; }
-
-  .inspector { max-height: 70vh; }
-  .minimap-wrap { display: none; } /* free space; arrows + fit button suffice */
-
-  .dir-arrow { width: 40px; height: 40px; }
+  .cluster-label { font-size: 17px; }
 }
 
-/* Touch-friendly: prevent double-tap zoom interference where possible */
-.viewport { touch-action: none; }
 @media (hover: none) and (pointer: coarse) {
-  .btn, .pill, .card, .dir-arrow, .minimap-toggle {
-    -webkit-tap-highlight-color: transparent;
-  }
-  body.push-on .stage { transform: none !important; } /* disable tilt on pure touch */
-}
-
-/* Extra mobile polish */
-@media (max-width: 900px) {
-  .renderer-badge { display: none; }
-  .stats { font-size: 11px; }
-  .mode-status { display: none !important; }
-  .help { width: calc(100vw - 20px); max-width: 100%; margin: 10px; }
+  .btn, .pill, .card, .dir-arrow { -webkit-tap-highlight-color: transparent; }
+  body.push-on .stage { transform: none !important; }
 }
