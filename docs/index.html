@@ -2,7 +2,9 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="color-scheme" content="dark" />
 <meta name="description" content="Topic Network: a local, interactive connection map of 95 topics in seven clusters. Runs offline." />
 <title>Topic Network // Connection Map</title>
@@ -16,14 +18,6 @@
 <div id="bg-spot" aria-hidden="true"></div>
 
 <header class="topbar" role="banner">
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true"></span>
-    <div>
-      <h1 class="brand-title">Topic Network</h1>
-      <p class="brand-sub">Connection map · 95 topics in 7 clusters</p>
-    </div>
-  </div>
-
   <div class="search-wrap" role="search">
     <label class="sr-only" for="search">Search topics by name, keyword, cluster or description</label>
     <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -88,7 +82,7 @@
   <div id="panel-overview" class="ins-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
     <p id="ins-context" class="ins-context"></p>
     <section class="ins-weird" aria-labelledby="ins-weird-label">
-      <p id="ins-weird-label" class="ins-weird-label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>What&rsquo;s weird about it</p>
+      <p id="ins-weird-label" class="ins-weird-label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>What’s weird about it</p>
       <p id="ins-weird" class="ins-weird-text"></p>
     </section>
     <p class="ins-keywords-label">Keywords on the original chart</p>
