@@ -1,142 +1,433 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<script>
-if (window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches) {
-  location.replace("mobile.html");
-}
-</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="color-scheme" content="dark" />
-<meta name="description" content="Follow the White Rabbit: an interactive connection map of 95 topics in seven clusters." />
-<title>Follow the White Rabbit</title>
+<meta name="theme-color" content="#04070d" />
+<meta name="description" content="THE ICEBERG: Interactive Connection Atlas of 162 conspiracies, world religions, esoteric traditions, and cults with Iceberg Depth Explorer and 10 guided Rabbit Hole Trails." />
+<title>THE ICEBERG // Conspiracy, Religions &amp; Cults Atlas</title>
 <link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="mobile.css" />
 </head>
-<body>
-<a class="skip-link" href="#board">Skip to map</a>
+<body class="view-map mode-overview depth-1">
+<a class="skip-link" href="#main-shell">Skip to explorer</a>
 
-<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
-<script src="mobile-init.js"></script>
+<!-- Living Iceberg Backdrop + Dynamic Atmospheric Depth Grading -->
+<video id="bg-video" src="bg-iceberg.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
 <div id="bg-shade" aria-hidden="true"></div>
+<div id="bg-depth-tint" aria-hidden="true"></div>
+<div id="bg-grid" aria-hidden="true"></div>
 <div id="bg-spot" aria-hidden="true"></div>
 
+<!-- ==================== TOP GLASS HUD HEADER ==================== -->
 <header class="topbar" role="banner">
+  <button id="brand-home" class="brand" type="button" title="Return to Iceberg overview">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 28 28" fill="none">
+        <path d="M14 2L22 12H6L14 2Z" fill="rgba(140,224,255,0.9)" stroke="#8ce0ff" stroke-width="1.2"/>
+        <path d="M4 13.5H24" stroke="#ff4d6d" stroke-width="1.5" stroke-dasharray="2 2"/>
+        <path d="M6.5 15L14 26L21.5 15H6.5Z" fill="rgba(77,168,255,0.35)" stroke="#4da8ff" stroke-width="1.2"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-title">THE ICEBERG</span>
+      <span class="brand-sub">162 Dossiers · 427 Links · Religions &amp; Cults</span>
+    </span>
+  </button>
+
+  <!-- Desktop Hybrid View Switcher -->
+  <nav class="view-switcher" role="tablist" aria-label="Explorer views">
+    <button type="button" class="view-tab" role="tab" data-view="map" aria-selected="true">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="2.2"/><circle cx="15" cy="6" r="2.2"/><circle cx="10" cy="15" r="2.2"/><path d="M7 5.5L13 6M6.2 7L9 13M14 8L11.2 13"/></svg>
+      <span>Evidence Map</span>
+    </button>
+    <button type="button" class="view-tab" role="tab" data-view="iceberg" aria-selected="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2L16 9H4L10 2Z"/><path d="M2 10.5H18" stroke-dasharray="2 2"/><path d="M4.5 12L10 18.5L15.5 12H4.5Z"/></svg>
+      <span>Iceberg Depth</span>
+    </button>
+    <button type="button" class="view-tab" role="tab" data-view="trails" aria-selected="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15C6 15 6 5 10 5C14 5 14 15 17 15"/><circle cx="3" cy="15" r="1.8"/><circle cx="10" cy="5" r="1.8"/><circle cx="17" cy="15" r="1.8"/></svg>
+      <span>Rabbit Holes</span>
+    </button>
+    <button type="button" class="view-tab" role="tab" data-view="atlas" aria-selected="false">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+      <span>Religions &amp; Atlas</span>
+    </button>
+  </nav>
+
+  <!-- Smart Live Search with Instant Dropdown -->
   <div class="search-wrap" role="search">
-    <label class="sr-only" for="search">Search topics by name, keyword, cluster or description</label>
-    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search topics…  ( / )" aria-describedby="search-count" />
+    <label class="sr-only" for="search">Search conspiracies, religions, cults, keywords or links</label>
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search 162 dossiers, religions, cults… ( / )" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" />
     <span id="search-count" class="search-count" aria-live="polite"></span>
+    <div id="search-results" class="search-dropdown" role="listbox" hidden></div>
   </div>
 
-  <div class="toolbar" role="toolbar" aria-label="Map controls">
-    <button id="btn-zoom-out" class="btn icon" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button>
-    <output id="zoom-level" class="zoom-level" aria-label="Zoom level">100%</output>
-    <button id="btn-zoom-in" class="btn icon" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
-    <button id="btn-overview" class="btn" type="button" title="Back to the 7-cluster overview (Esc)">Overview</button>
-    <button id="btn-fit" class="btn" type="button" title="Fit whole map (0)">Fit</button>
-    <button id="btn-reset" class="btn" type="button" title="Reset view and clear selection">Reset</button>
-    <span class="sep" aria-hidden="true"></span>
-    <button id="btn-sway" class="btn toggle" type="button" aria-pressed="true" title="Mouse push-in depth effect (S)">Push-in</button>
-    <button id="btn-contrast" class="btn toggle" type="button" aria-pressed="false" title="High contrast mode">High contrast</button>
-    <button id="btn-help" class="btn icon" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+  <!-- Action Toolbar -->
+  <div class="toolbar" role="toolbar" aria-label="Controls">
+    <button id="btn-compass" class="btn accent-btn" type="button" title="Choose your curiosity path (C)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><polygon points="10,5.2 12.2,10 10,14.8 7.8,10"/></svg>
+      <span class="btn-lbl">Compass</span>
+    </button>
+    <button id="btn-random" class="btn" type="button" title="Jump into a random rabbit hole (R)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h3.5l7 8H17M17 6h-3.5l-1.8 2M3 14h3.5l1.8-2M14.5 3.5L17 6l-2.5 2.5M14.5 11.5L17 14l-2.5 2.5"/></svg>
+      <span class="btn-lbl">Dive</span>
+    </button>
+    <button id="btn-journey" class="btn journey-pill" type="button" title="Your explored dossiers &amp; depth progress">
+      <span class="journey-dot" aria-hidden="true"></span>
+      <span id="journey-stat">0/162</span>
+    </button>
+    <span class="sep hide-tablet" aria-hidden="true"></span>
+    <button id="btn-sway" class="btn toggle hide-tablet" type="button" aria-pressed="true" title="3D Mouse push-in tilt (S)">3D</button>
+    <button id="btn-contrast" class="btn toggle hide-mobile" type="button" aria-pressed="false" title="High contrast mode (H)">HC</button>
+    <button id="btn-help" class="btn icon hide-mobile" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
   </div>
 </header>
 
-<nav class="zones" aria-label="Clusters">
+<!-- Cluster Filter Ribbon (visible in Map & Iceberg views) -->
+<nav id="zones-bar" class="zones" aria-label="Filter by cluster">
   <div id="zone-pills" class="zone-pills"></div>
+  <div class="map-quick-controls" aria-label="Map zoom controls">
+    <button id="btn-zoom-out" class="qbtn" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button>
+    <output id="zoom-level" class="zoom-level" aria-label="Zoom level">100%</output>
+    <button id="btn-zoom-in" class="qbtn" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
+    <button id="btn-overview" class="qbtn text" type="button" title="Cluster overview (Esc)">Overview</button>
+    <button id="btn-fit" class="qbtn text" type="button" title="Fit map (0)">Fit</button>
+  </div>
 </nav>
 
-<main id="board" class="viewport" tabindex="-1" aria-label="Topic network map. Drag to pan, scroll to zoom, use arrow keys to pan.">
-  <div id="stage" class="stage">
-  <div id="world" class="world">
-    <svg id="cluster-links" class="cluster-links" aria-hidden="true" focusable="false"></svg>
-    <div id="clusters" class="clusters" role="group" aria-label="Topic clusters"></div>
-    <svg id="strings" class="strings" aria-hidden="true" focusable="false"></svg>
-    <div id="cards" class="cards" role="group" aria-label="Topic cards"></div>
-    <svg id="strings-top" class="strings strings-top" aria-hidden="true" focusable="false"></svg>
+<!-- ==================== ACTIVE TRAIL FLOATING NAVIGATOR ==================== -->
+<div id="trail-hud" class="trail-hud" role="region" aria-label="Active rabbit hole trail" hidden>
+  <div class="trail-hud-top">
+    <span id="trail-hud-badge" class="trail-hud-badge">RABBIT HOLE TRAIL</span>
+    <strong id="trail-hud-title" class="trail-hud-title"></strong>
+    <span id="trail-hud-step" class="trail-hud-step">Step 1 / 9</span>
+    <button id="trail-hud-close" class="trail-hud-close" type="button" aria-label="Exit trail" title="Exit guided trail">✕</button>
   </div>
+  <p id="trail-hud-bridge" class="trail-hud-bridge"></p>
+  <div class="trail-hud-actions">
+    <div id="trail-hud-dots" class="trail-hud-dots" aria-hidden="true"></div>
+    <div class="trail-hud-btns">
+      <button id="trail-prev" class="btn small" type="button">← Prev</button>
+      <button id="trail-next" class="btn small primary-red" type="button">Next Stop →</button>
+    </div>
   </div>
-</main>
+</div>
 
-  <!-- v5: directional arrows -->
-  <div class="dir-arrows" role="group" aria-label="Move around the network">
-    <button type="button" class="dir-arrow dir-up" data-dir="up" aria-label="Pan up" title="Pan up"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
-    <button type="button" class="dir-arrow dir-down" data-dir="down" aria-label="Pan down" title="Pan down"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button type="button" class="dir-arrow dir-left" data-dir="left" aria-label="Pan left" title="Pan left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button type="button" class="dir-arrow dir-right" data-dir="right" aria-label="Pan right" title="Pan right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+<!-- Subtle Welcome Nudge Banner (dismissible, non-blocking) -->
+<div id="welcome-nudge" class="welcome-nudge" role="region" aria-label="Quick start" hidden>
+  <div class="nudge-copy">
+    <span class="nudge-tag">NEW TO THE ICEBERG?</span>
+    <span>Pick a curiosity path or dive from the Sunlit Tip down into the Abyss.</span>
   </div>
+  <div class="nudge-actions">
+    <button id="nudge-compass" class="btn small accent-btn" type="button">Open Interest Compass</button>
+    <button id="nudge-iceberg" class="btn small" type="button">Explore Iceberg Depth</button>
+    <button id="nudge-close" class="btn icon small" type="button" aria-label="Dismiss welcome tip">✕</button>
+  </div>
+</div>
 
+<!-- ==================== MAIN HYBRID SHELL ==================== -->
+<div id="main-shell" class="main-shell">
 
-<aside class="minimap-wrap" aria-label="Minimap">
-  <button id="minimap-toggle" class="minimap-toggle" type="button" aria-expanded="true" aria-controls="minimap">Map</button>
-  <canvas id="minimap" class="minimap" width="220" height="284" role="img" aria-label="Overview map of the network. Click or drag to move the view." tabindex="0"></canvas>
-</aside>
+  <!-- VIEW 1: INTERACTIVE EVIDENCE MAP (10 CLUSTERS + RED-STRING FIBERS) -->
+  <main id="board" class="viewport" tabindex="-1" aria-label="Interactive evidence connection map. Drag to pan, scroll or pinch to zoom.">
+    <div id="stage" class="stage">
+      <div id="world" class="world">
+        <svg id="cluster-links" class="cluster-links" aria-hidden="true" focusable="false"></svg>
+        <div id="clusters" class="clusters" role="group" aria-label="Topic clusters"></div>
+        <svg id="strings" class="strings" aria-hidden="true" focusable="false"></svg>
+        <div id="cards" class="cards" role="group" aria-label="Topic cards"></div>
+        <svg id="strings-top" class="strings strings-top" aria-hidden="true" focusable="false"></svg>
+      </div>
+    </div>
 
+    <!-- Directional Nav Arrows (Map mode) -->
+    <div class="dir-arrows" role="group" aria-label="Move around the network">
+      <button type="button" class="dir-arrow dir-up" data-dir="up" aria-label="Pan up" title="Pan up"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button type="button" class="dir-arrow dir-down" data-dir="down" aria-label="Pan down" title="Pan down"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="dir-arrow dir-left" data-dir="left" aria-label="Pan left" title="Pan left"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="dir-arrow dir-right" data-dir="right" aria-label="Pan right" title="Pan right"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+
+    <!-- Minimap (Desktop Map mode) -->
+    <aside class="minimap-wrap" aria-label="Minimap">
+      <button id="minimap-toggle" class="minimap-toggle" type="button" aria-expanded="true" aria-controls="minimap">Radar</button>
+      <canvas id="minimap" class="minimap" width="240" height="154" role="img" aria-label="Overview radar map. Click or drag to navigate." tabindex="0"></canvas>
+    </aside>
+  </main>
+
+  <!-- VIEW 2: ICEBERG DEPTH EXPLORER (SURFACE -> ABYSS OVER ICEBERG VIDEO) -->
+  <section id="view-iceberg" class="scroll-view iceberg-view" aria-label="Iceberg depth explorer" hidden>
+    <div class="iceberg-hero">
+      <div class="iceberg-hero-badge">VERTICAL DEPTH DESCENT · 0m TO 4,500m</div>
+      <h1 class="iceberg-hero-title">Descend The Iceberg</h1>
+      <p class="iceberg-hero-sub">Start at the sunlit public record—major world religions, wars and space agencies—then cross the waterline into declassified operations, secret societies, documented cults and the deepest abyssal lore.</p>
+      <div id="iceberg-tier-jumps" class="tier-jumps" role="navigation" aria-label="Jump to depth tier"></div>
+    </div>
+
+    <!-- Live Sonar Depth Rail -->
+    <aside class="depth-rail" aria-hidden="true">
+      <div class="depth-rail-track">
+        <div id="depth-rail-fill" class="depth-rail-fill"></div>
+      </div>
+      <div id="depth-rail-readout" class="depth-rail-readout">0m</div>
+    </aside>
+
+    <div id="iceberg-tiers" class="iceberg-tiers"></div>
+  </section>
+
+  <!-- VIEW 3: CURATED RABBIT HOLE TRAILS -->
+  <section id="view-trails" class="scroll-view trails-view" aria-label="Guided rabbit hole trails" hidden>
+    <div class="section-hero">
+      <div class="iceberg-hero-badge">CURATED DESCENT PATHWAYS · 10 GUIDED JOURNEYS</div>
+      <h1 class="iceberg-hero-title">Follow the Red String</h1>
+      <p class="iceberg-hero-sub">Not sure where to begin? Each curated trail pulls you step by step across history, declassified archives, religions, cults and fringe lore—illuminating every link on the map as you go.</p>
+    </div>
+    <div id="trails-grid" class="trails-grid"></div>
+  </section>
+
+  <!-- VIEW 4: WORLD RELIGIONS, CULTS & FULL CLUSTER ATLAS -->
+  <section id="view-atlas" class="scroll-view atlas-view" aria-label="World religions, cults and topic atlas" hidden>
+    <div class="section-hero">
+      <div class="iceberg-hero-badge">ENCYCLOPEDIC DIRECTORY · 10 DOMAINS · 162 DOSSIERS · 427 LINKS</div>
+      <h1 class="iceberg-hero-title">World Religions, Cults &amp; The Full Atlas</h1>
+      <p class="iceberg-hero-sub">Browse every major world religion, mystical tradition, documented high-control cult and every branch of the Follow the White Rabbit conspiracy chart—complete with BITE-model cult analysis and verified online primary sources.</p>
+      <div class="atlas-quick-tabs" role="group" aria-label="Quick domain spotlight">
+        <button type="button" class="atlas-chip active" data-atlas="all">All 10 Clusters (162)</button>
+        <button type="button" class="atlas-chip" data-atlas="religions">Major World Religions (14)</button>
+        <button type="button" class="atlas-chip" data-atlas="esoteric">Esoteric &amp; Occult (15)</button>
+        <button type="button" class="atlas-chip" data-atlas="cults">Cults &amp; High-Control (16)</button>
+        <button type="button" class="atlas-chip" data-atlas="conspiracies">Core Conspiracy Web (117)</button>
+        <button type="button" class="atlas-chip chart-ref-chip" id="btn-open-chart">Original Reference Chart ↗</button>
+      </div>
+    </div>
+    <div id="atlas-sections" class="atlas-sections"></div>
+  </section>
+
+</div>
+
+<!-- ==================== DOSSIER INSPECTOR (DESKTOP PANEL / MOBILE BOTTOM SHEET) ==================== -->
+<div id="inspector-backdrop" class="inspector-backdrop" hidden></div>
 <aside id="inspector" class="inspector" aria-labelledby="ins-title" hidden>
-  <button id="ins-close" class="btn icon close" type="button" aria-label="Close details (Esc)">✕</button>
-  <p id="ins-zone" class="ins-zone"></p>
-  <h2 id="ins-title" class="ins-title" tabindex="-1"></h2>
-  <p class="ins-meta"><span id="ins-degree" class="ins-degree"></span></p>
-  <div class="ins-tabs" role="tablist" aria-label="Topic details">
-    <button type="button" class="ins-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
-    <button type="button" class="ins-tab" id="tab-links" role="tab" aria-selected="false" aria-controls="panel-links" tabindex="-1">Links (<span id="tab-links-count">0</span>)</button>
-    <button type="button" class="ins-tab" id="tab-religious" role="tab" aria-selected="false" aria-controls="panel-religious" tabindex="-1">Religious (<span id="tab-religious-count">0</span>)</button>
+  <div class="sheet-handle" aria-hidden="true"><span></span></div>
+  <div class="ins-header">
+    <div class="ins-badges">
+      <span id="ins-zone" class="ins-zone"></span>
+      <span id="ins-depth" class="ins-depth"></span>
+    </div>
+    <div class="ins-header-actions">
+      <button id="ins-locate" class="btn icon small" type="button" title="Locate on Evidence Map" aria-label="Locate on Evidence Map">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3"/></svg>
+      </button>
+      <button id="ins-close" class="btn icon small close" type="button" aria-label="Close dossier (Esc)">✕</button>
+    </div>
   </div>
-  <div id="panel-overview" class="ins-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
-    <p id="ins-context" class="ins-context"></p>
-    <section class="ins-weird" aria-labelledby="ins-weird-label">
-      <p id="ins-weird-label" class="ins-weird-label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>What’s weird about it</p>
-      <p id="ins-weird" class="ins-weird-text"></p>
-    </section>
-    <p class="ins-keywords-label">Keywords on the original chart</p>
-    <p id="ins-sub" class="ins-sub"></p>
-    <button type="button" id="ins-goto-links" class="ins-goto-links">See why it links <span aria-hidden="true">&rarr;</span></button>
+
+  <div class="ins-title-block">
+    <h2 id="ins-title" class="ins-title" tabindex="-1"></h2>
+    <p id="ins-meta-line" class="ins-meta-line"></p>
   </div>
-  <div id="panel-links" class="ins-panel" role="tabpanel" aria-labelledby="tab-links" tabindex="0" hidden>
-    <h3 id="ins-links-label" class="ins-links-label">Why it links to each connected topic</h3>
-    <div id="ins-links" class="ins-groups"></div>
+
+  <div class="ins-tabs" role="tablist" aria-label="Dossier sections">
+    <button type="button" class="ins-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">Dossier</button>
+    <button type="button" class="ins-tab" id="tab-links" role="tab" aria-selected="false" aria-controls="panel-links" tabindex="-1">Links <span id="tab-links-count" class="tcnt">0</span></button>
+    <button type="button" class="ins-tab" id="tab-religious" role="tab" aria-selected="false" aria-controls="panel-religious" tabindex="-1">Faiths <span id="tab-religious-count" class="tcnt">0</span></button>
+    <button type="button" class="ins-tab" id="tab-sources" role="tab" aria-selected="false" aria-controls="panel-sources" tabindex="-1">Online <span id="tab-sources-count" class="tcnt">0</span></button>
   </div>
-  <div id="panel-religious" class="ins-panel" role="tabpanel" aria-labelledby="tab-religious" tabindex="0" hidden>
-    <h3 class="ins-links-label">Religious, mythological & esoteric links</h3>
-    <ul id="ins-religious" class="ins-religious"></ul>
+
+  <div class="ins-body">
+    <!-- TAB 1: OVERVIEW & PUSH ME DEEPER -->
+    <div id="panel-overview" class="ins-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+      <p id="ins-context" class="ins-context"></p>
+
+      <section id="ins-weird-box" class="ins-callout ins-weird" aria-labelledby="ins-weird-label">
+        <p id="ins-weird-label" class="ins-callout-label">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          What&rsquo;s weird / The Rabbit Hole
+        </p>
+        <p id="ins-weird" class="ins-callout-text"></p>
+      </section>
+
+      <section id="ins-beliefs-box" class="ins-callout ins-beliefs" hidden>
+        <p class="ins-callout-label">Core Beliefs &amp; Doctrines</p>
+        <p id="ins-beliefs" class="ins-callout-text"></p>
+      </section>
+
+      <section id="ins-cult-box" class="ins-callout ins-cult" hidden>
+        <p class="ins-callout-label">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>
+          High-Control / Cult Dynamics (BITE Analysis)
+        </p>
+        <p id="ins-cult" class="ins-callout-text"></p>
+      </section>
+
+      <div class="ins-keywords-block">
+        <p class="ins-keywords-label">Key Figures, Terms &amp; Markers</p>
+        <p id="ins-sub" class="ins-sub"></p>
+      </div>
+
+      <!-- Smart "Push Me Deeper" Next-Hop Engine -->
+      <section class="ins-next-hops" aria-label="Recommended next rabbit holes">
+        <p class="ins-keywords-label">Push Deeper — Where To Go Next</p>
+        <div id="ins-hops-list" class="ins-hops-list"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: CONNECTIONS -->
+    <div id="panel-links" class="ins-panel" role="tabpanel" aria-labelledby="tab-links" tabindex="0" hidden>
+      <p id="ins-degree" class="ins-degree-banner"></p>
+      <div id="ins-links" class="ins-groups"></div>
+    </div>
+
+    <!-- TAB 3: RELIGIOUS, ESOTERIC & CULT CROSS-LINKS -->
+    <div id="panel-religious" class="ins-panel" role="tabpanel" aria-labelledby="tab-religious" tabindex="0" hidden>
+      <h3 class="ins-section-head">Religious, Esoteric &amp; Cult Connections</h3>
+      <ul id="ins-religious" class="ins-religious"></ul>
+    </div>
+
+    <!-- TAB 4: VERIFIED EXTERNAL RESEARCH LAUNCHPAD -->
+    <div id="panel-sources" class="ins-panel" role="tabpanel" aria-labelledby="tab-sources" tabindex="0" hidden>
+      <h3 class="ins-section-head">Verify &amp; Research Online</h3>
+      <p class="ins-sources-intro">Direct encyclopedias, declassified FOIA archives and scholarly search engines for this dossier.</p>
+      <div id="ins-sources" class="ins-sources-list"></div>
+      <div class="ins-deep-search">
+        <p class="ins-keywords-label">Launch Deep-Web Archive Search</p>
+        <div id="ins-search-links" class="ins-search-grid"></div>
+      </div>
+    </div>
   </div>
 </aside>
 
+<!-- ==================== INTEREST COMPASS MODAL ==================== -->
+<dialog id="compass-dialog" class="modal-dialog compass-dialog" aria-labelledby="compass-title">
+  <div class="modal-head">
+    <div>
+      <span class="modal-kicker">INTEREST COMPASS · PERSONALIZED ENTRY</span>
+      <h2 id="compass-title">What pulls your curiosity?</h2>
+    </div>
+    <button type="button" class="btn icon small modal-close" data-close="compass-dialog" aria-label="Close">✕</button>
+  </div>
+  <p class="modal-desc">Pick any aspect of the world below to launch a curated rabbit-hole trail and zoom straight into its gateway dossier.</p>
+  <div id="compass-grid" class="compass-grid"></div>
+  <div class="modal-foot">
+    <button id="compass-random" class="btn primary-red" type="button">Surprise Me — Random Deep Dive</button>
+    <button class="btn" type="button" data-close="compass-dialog">Explore Freely</button>
+  </div>
+</dialog>
+
+<!-- ==================== YOUR JOURNEY / BREADCRUMB MODAL ==================== -->
+<dialog id="journey-dialog" class="modal-dialog journey-dialog" aria-labelledby="journey-title">
+  <div class="modal-head">
+    <div>
+      <span class="modal-kicker">EXPLORATION TELEMETRY</span>
+      <h2 id="journey-title">Your Rabbit Hole Journey</h2>
+    </div>
+    <button type="button" class="btn icon small modal-close" data-close="journey-dialog" aria-label="Close">✕</button>
+  </div>
+  <div class="journey-metrics">
+    <div class="jmetric">
+      <span class="jmetric-val" id="jm-explored">0 / 162</span>
+      <span class="jmetric-lbl">Dossiers Opened</span>
+    </div>
+    <div class="jmetric">
+      <span class="jmetric-val" id="jm-depth">0m</span>
+      <span class="jmetric-lbl">Deepest Tier Reached</span>
+    </div>
+    <div class="jmetric">
+      <span class="jmetric-val" id="jm-clusters">0 / 10</span>
+      <span class="jmetric-lbl">Domains Visited</span>
+    </div>
+  </div>
+  <div class="journey-bar-wrap">
+    <div id="jm-bar" class="journey-bar-fill"></div>
+  </div>
+  <h3 class="ins-keywords-label" style="margin-top:16px">Your Breadcrumb Trail (Most Recent First)</h3>
+  <div id="journey-history" class="journey-history"></div>
+  <div class="modal-foot">
+    <button id="journey-clear" class="btn" type="button">Reset Progress</button>
+    <button class="btn accent-btn" type="button" data-close="journey-dialog">Keep Exploring</button>
+  </div>
+</dialog>
+
+<!-- ==================== ORIGINAL REFERENCE CHART MODAL ==================== -->
+<dialog id="chart-dialog" class="modal-dialog chart-dialog" aria-labelledby="chart-title">
+  <div class="modal-head">
+    <div>
+      <span class="modal-kicker">SOURCE INSPIRATION · DYLAN LOUIS MONROE (2017)</span>
+      <h2 id="chart-title">Follow the White Rabbit — Reference Chart</h2>
+    </div>
+    <button type="button" class="btn icon small modal-close" data-close="chart-dialog" aria-label="Close">✕</button>
+  </div>
+  <p class="modal-desc">Every major cluster and branch from this original web has been mapped, expanded with objective context, wired into World Religions &amp; Cults, and connected to verified online sources.</p>
+  <div class="chart-img-wrap">
+    <img src="reference-chart.jpg" alt="Follow the White Rabbit connection chart reference" loading="lazy" />
+  </div>
+  <div class="modal-foot">
+    <a class="btn" href="reference-chart.jpg" target="_blank" rel="noopener">Open Full-Res Image ↗</a>
+    <button class="btn accent-btn" type="button" data-close="chart-dialog">Close</button>
+  </div>
+</dialog>
+
+<!-- ==================== KEYBOARD SHORTCUTS DIALOG ==================== -->
+<dialog id="help" class="modal-dialog help" aria-labelledby="help-title">
+  <div class="modal-head">
+    <div>
+      <span class="modal-kicker">COMMAND REFERENCE</span>
+      <h2 id="help-title">Keyboard Shortcuts</h2>
+    </div>
+    <button type="button" class="btn icon small modal-close" data-close="help" aria-label="Close">✕</button>
+  </div>
+  <dl class="keys">
+    <dt><kbd>/</kbd></dt><dd>Jump to instant search across all 137 dossiers</dd>
+    <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Switch views: Map · Iceberg Depth · Trails · Religions &amp; Atlas</dd>
+    <dt><kbd>C</kbd></dt><dd>Open the Interest Compass</dd>
+    <dt><kbd>R</kbd></dt><dd>Jump into a random rabbit-hole dossier</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close dossier/search, or return to the 10-cluster overview</dd>
+    <dt><kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></dt><dd>Zoom in, zoom out, or fit the evidence map</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Pan the evidence map</dd>
+    <dt><kbd>S</kbd> / <kbd>H</kbd> / <kbd>M</kbd></dt><dd>Toggle 3D tilt, High Contrast, or Radar minimap</dd>
+  </dl>
+  <div class="modal-foot">
+    <button class="btn accent-btn" type="button" data-close="help">Close</button>
+  </div>
+</dialog>
+
+<!-- ==================== DESKTOP STATUS BAR ==================== -->
 <footer class="statusbar" role="contentinfo">
   <span id="stats" class="stats"></span>
-  <span class="hint" id="hint">Hover a cluster to see its links · Click a cluster to open it · Press <kbd>?</kbd> for shortcuts</span>
-  <span id="renderer-badge" class="renderer-badge" title="Background">Background: Iceberg loop</span>
+  <span class="hint" id="hint">Hover a cluster to trace connections · Click to zoom in · Press <kbd>C</kbd> for Interest Compass</span>
+  <span id="depth-badge" class="depth-status-badge">Surface · Tier 1</span>
 </footer>
 
-<div id="mode-status" class="mode-status" aria-hidden="true"></div>
+<!-- ==================== MOBILE GRAPHIC BOTTOM NAVIGATION ==================== -->
+<nav class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+  <button type="button" class="mnav-btn" data-view="iceberg" aria-pressed="false">
+    <svg viewBox="0 0 20 20"><path d="M10 2L16 9H4L10 2Z"/><path d="M2 10.5H18" stroke-dasharray="2 2"/><path d="M4.5 12L10 18.5L15.5 12H4.5Z"/></svg>
+    <span>Iceberg</span>
+  </button>
+  <button type="button" class="mnav-btn active" data-view="map" aria-pressed="true">
+    <svg viewBox="0 0 20 20"><circle cx="5" cy="5" r="2.2"/><circle cx="15" cy="6" r="2.2"/><circle cx="10" cy="15" r="2.2"/><path d="M7 5.5L13 6M6.2 7L9 13M14 8L11.2 13"/></svg>
+    <span>Map</span>
+  </button>
+  <button type="button" class="mnav-btn" data-view="trails" aria-pressed="false">
+    <svg viewBox="0 0 20 20"><path d="M3 15C6 15 6 5 10 5C14 5 14 15 17 15"/><circle cx="3" cy="15" r="1.8"/><circle cx="10" cy="5" r="1.8"/><circle cx="17" cy="15" r="1.8"/></svg>
+    <span>Trails</span>
+  </button>
+  <button type="button" class="mnav-btn" data-view="atlas" aria-pressed="false">
+    <svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+    <span>Faiths</span>
+  </button>
+  <button type="button" class="mnav-btn" id="mnav-compass">
+    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><polygon points="10,5.2 12.2,10 10,14.8 7.8,10"/></svg>
+    <span>Compass</span>
+  </button>
+</nav>
 
 <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<dialog id="help" class="help" aria-labelledby="help-title">
-  <h2 id="help-title">Keyboard shortcuts</h2>
-  <dl class="keys">
-    <dt><kbd>/</kbd></dt><dd>Jump to search</dd>
-    <dt><kbd>Enter</kbd></dt><dd>In search: open the first match and its cluster</dd>
-    <dt><kbd>Esc</kbd></dt><dd>Clear search or selection; from a focused cluster, go back to the overview</dd>
-    <dt><kbd>Enter</kbd></dt><dd>On a cluster: open it. On a topic: show its connections</dd>
-    <dt><kbd>+</kbd> / <kbd>−</kbd></dt><dd>Zoom in / out</dd>
-    <dt><kbd>0</kbd></dt><dd>Fit the current view</dd>
-    <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Pan the map</dd>
-    <dt><kbd>Tab</kbd></dt><dd>Move between controls and topic cards</dd>
-    <dt><kbd>S</kbd></dt><dd>Toggle the mouse push-in effect</dd>
-    <dt><kbd>H</kbd></dt><dd>Toggle high contrast</dd>
-    <dt><kbd>M</kbd></dt><dd>Show / hide the minimap</dd>
-    <dt><kbd>?</kbd></dt><dd>Open this list</dd>
-  </dl>
-  <form method="dialog"><button class="btn primary" type="submit">Close</button></form>
-</dialog>
-
 <script src="data.js" defer></script>
 <script src="app.js" defer></script>
-<script src="mobile-touch.js" defer></script>
 </body>
 </html>
