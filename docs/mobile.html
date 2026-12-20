@@ -8,145 +8,103 @@
 <title>Follow the White Rabbit</title>
 <style>
   :root {
-    --bg: #05060a;
-    --surface: #0c0e14;
-    --line: rgba(220,220,230,.14);
-    --text: #f2f3f7;
-    --text-2: #b0b6c4;
-    --text-3: #7a8190;
+    --bg: #04060a;
+    --surface: rgba(12,16,24,.88);
+    --line: rgba(200,220,240,.16);
+    --text: #f4f7fb;
+    --text-2: #b4c4d4;
+    --text-3: #7e92a4;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
-  body { padding-bottom: calc(24px + var(--safe-bot)); }
-  .hero {
-    position: relative;
-    height: 200px;
-    background: radial-gradient(ellipse at 50% 40%, #12161f 0%, #05060a 70%);
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-  }
-  .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero-text {
-    position: absolute; bottom: 14px; left: 16px; right: 16px; z-index: 2;
-  }
-  .hero-text h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .04em; }
-  .hero-text p { margin: 4px 0 0; font-size: 12.5px; color: var(--text-2); }
-  .search-wrap { padding: 12px 14px 4px; }
-  #search {
-    width: 100%; height: 44px; border-radius: 10px;
-    border: 1px solid var(--line); background: var(--surface);
-    color: var(--text); font: inherit; padding: 0 14px;
-  }
-  .clusters {
-    display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  }
-  .clusters::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--surface);
-    color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600;
-    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  }
-  .chip[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, #0c0e14); }
-  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-  .list { padding: 4px 14px 20px; }
-  .item {
-    width: 100%; text-align: left; background: var(--surface);
-    border: 1px solid var(--line); border-radius: 10px;
-    padding: 12px 14px; margin: 0 0 8px; color: var(--text); font: inherit;
-    position: relative;
-  }
-  .item::before {
-    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
-    background: var(--c, #666); border-radius: 2px;
-  }
-  .item .title { font-weight: 650; font-size: 15px; letter-spacing: .02em; }
-  .item .sub { color: var(--text-2); font-size: 12.5px; margin-top: 3px; }
-  .item .meta { color: var(--text-3); font-size: 11.5px; margin-top: 5px; }
-  .empty { color: var(--text-3); text-align: center; padding: 40px 10px; }
-  .sheet {
-    position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 20;
-    display: none; align-items: flex-end;
-  }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; min-height: 100%; }
+  body { padding-bottom: calc(20px + var(--safe-bot)); }
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 30%, #0c1824 0%, #04060a 60%); }
+  .bg svg { width: 100%; height: 100%; opacity: .55; }
+  .wrap { position: relative; z-index: 1; }
+  .landing { padding: calc(16px + var(--safe-top)) 16px 20px; }
+  .landing h1 { margin: 0 0 4px; font-size: 22px; font-weight: 750; letter-spacing: .06em; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .landing .sub { margin: 0 0 16px; font-size: 13.5px; color: var(--text-2); }
+  #search { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; padding: 0 14px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cluster-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; text-align: left; color: var(--text); font: inherit; min-height: 108px; position: relative; overflow: hidden; }
+  .cluster-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .cluster-card .count { font-size: 22px; font-weight: 750; color: var(--c); line-height: 1; }
+  .cluster-card .name { font-size: 13.5px; font-weight: 650; margin-top: 6px; line-height: 1.25; }
+  .cluster-card .desc { font-size: 11.5px; color: var(--text-3); margin-top: 4px; }
+  .view { display: none; padding: calc(10px + var(--safe-top)) 14px 20px; }
+  .view.active { display: block; }
+  .back { background: none; border: none; color: var(--text-2); font: inherit; padding: 8px 0; margin-bottom: 6px; }
+  .view h2 { margin: 0 0 4px; font-size: 20px; }
+  .view .zone-desc { margin: 0 0 12px; font-size: 13px; color: var(--text-2); }
+  .topic { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 8px; color: var(--text); font: inherit; position: relative; }
+  .topic::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--c); border-radius: 2px; }
+  .topic .t { font-weight: 650; font-size: 15px; }
+  .topic .s { color: var(--text-2); font-size: 12.5px; margin-top: 3px; }
+  .topic .m { color: var(--text-3); font-size: 11.5px; margin-top: 5px; }
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 30; display: none; align-items: flex-end; }
   .sheet.open { display: flex; }
-  .sheet-body {
-    width: 100%; max-height: 88vh; overflow: auto;
-    background: #0a0c12; border-radius: 16px 16px 0 0;
-    padding: 16px 16px calc(18px + var(--safe-bot));
-    border-top: 1px solid var(--line);
-  }
-  .sheet h2 { margin: 0 36px 6px 0; font-size: 19px; line-height: 1.25; letter-spacing: .02em; }
-  .close {
-    position: absolute; top: 12px; right: 12px;
-    width: 36px; height: 36px; border-radius: 8px;
-    border: 1px solid var(--line); background: #161922; color: #fff; font-size: 18px;
-  }
-  .zone-pill {
-    display: inline-block; padding: 2px 9px; border-radius: 6px;
-    font-size: 11.5px; font-weight: 650; margin-bottom: 8px;
-    border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
-    color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent);
-  }
-  .context { margin: 0 0 10px; color: var(--text); font-size: 14.5px; }
-  .weird {
-    margin: 0 0 12px; padding: 10px 12px; border-radius: 8px;
-    background: rgba(255,255,255,.04); border-left: 3px solid #c8c8d0;
-    color: var(--text-2); font-size: 14px;
-  }
-  .links-label { margin: 14px 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
-  .link {
-    width: 100%; text-align: left; background: #12141c;
-    border: 1px solid var(--line); border-radius: 8px;
-    padding: 10px 12px; margin: 0 0 6px; color: var(--text); font: inherit;
-  }
-  .link .why { color: var(--text-3); font-size: 12.5px; margin-top: 3px; }
-  .extra {
-    margin: 10px 0; padding: 12px; border-radius: 8px;
-    background: rgba(255,255,255,.03); border: 1px solid var(--line);
-    font-size: 13.5px; color: var(--text-2); line-height: 1.45;
-  }
-  .extra strong { color: #e8e8f0; display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
-  .warn { font-size: 11.5px; color: var(--text-3); margin-top: 8px; }
+  .sheet-body { width: 100%; max-height: 88vh; overflow: auto; background: #0a0e14; border-radius: 18px 18px 0 0; padding: 16px 16px calc(18px + var(--safe-bot)); border-top: 1px solid var(--line); }
+  .sheet h2 { margin: 0 36px 6px 0; font-size: 19px; line-height: 1.25; }
+  .close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: #161a22; color: #fff; font-size: 18px; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 650; margin-bottom: 8px; border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .context { margin: 0 0 10px; font-size: 14.5px; }
+  .weird { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); border-left: 3px solid #c8d8e8; color: var(--text-2); font-size: 14px; }
+  .label { margin: 14px 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .trail { display: flex; align-items: stretch; gap: 0; margin: 0 0 8px; }
+  .trail-line { width: 18px; flex: 0 0 18px; position: relative; }
+  .trail-line::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--c, #7aa), transparent); }
+  .trail-line::after { content: ""; position: absolute; left: 5px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #7aa); }
+  .trail-body { flex: 1; background: #12161e; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--text); font: inherit; text-align: left; }
+  .trail-body .why { color: var(--text-3); font-size: 12.5px; margin-top: 3px; }
+  .extra { margin: 8px 0; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid var(--line); font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+  .extra strong { color: #e8eef4; display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .warn { font-size: 11.5px; color: var(--text-3); margin-top: 10px; }
+  .empty { color: var(--text-3); text-align: center; padding: 30px 10px; }
 </style>
 </head>
 <body>
-<div class="hero">
-  <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<div class="bg" aria-hidden="true">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f0f6ff"/>
-        <stop offset="100%" stop-color="#b8d0e8"/>
+        <stop offset="0%" stop-color="#f4fbff" stop-opacity=".7"/>
+        <stop offset="100%" stop-color="#b8d4e8" stop-opacity=".4"/>
       </linearGradient>
       <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="rgba(140,180,220,.25)"/>
-        <stop offset="100%" stop-color="rgba(40,80,120,.05)"/>
+        <stop offset="0%" stop-color="rgba(140,180,220,.2)"/>
+        <stop offset="100%" stop-color="rgba(40,80,120,.02)"/>
       </linearGradient>
     </defs>
-    <g stroke="rgba(200,210,230,.08)" stroke-width="0.6" fill="none">
-      <path d="M40 40 Q120 80 200 50 T360 70"/>
-      <path d="M20 120 Q100 60 180 140 T380 100"/>
-      <path d="M60 160 Q160 100 240 170 T380 150"/>
+    <polygon points="200,80 260,180 140,180" fill="url(#ice)"/>
+    <line x1="0" y1="180" x2="400" y2="180" stroke="rgba(180,210,240,.25)" stroke-width="1"/>
+    <polygon points="140,180 260,180 320,420 80,420" fill="url(#deep)"/>
+    <g stroke="rgba(180,200,220,.06)" stroke-width="0.8" fill="none">
+      <path d="M30 220 Q120 280 200 240 T370 300"/>
+      <path d="M20 340 Q100 280 200 360 T380 320"/>
+      <path d="M40 480 Q160 420 240 500 T380 460"/>
     </g>
-    <polygon points="200,28 248,88 152,88" fill="url(#ice)"/>
-    <line x1="0" y1="88" x2="400" y2="88" stroke="rgba(180,210,240,.35)" stroke-width="1"/>
-    <polygon points="152,88 248,88 290,180 110,180" fill="url(#deep)"/>
   </svg>
-  <div class="hero-text">
+</div>
+<div class="wrap">
+  <div id="landing" class="landing">
     <h1>FOLLOW THE WHITE RABBIT</h1>
-    <p>Most of the chart sits under the waterline.</p>
+    <p class="sub">Choose a depth. Most of the chart is under the waterline.</p>
+    <input id="search" type="search" placeholder="Search all topics\u2026" autocomplete="off" />
+    <div id="grid" class="grid"></div>
+    <div id="search-results"></div>
+  </div>
+  <div id="cluster-view" class="view">
+    <button class="back" id="back">\u2190 Clusters</button>
+    <h2 id="cv-title"></h2>
+    <p class="zone-desc" id="cv-desc"></p>
+    <div id="topics"></div>
   </div>
 </div>
-<div class="search-wrap">
-  <input id="search" type="search" placeholder="Search the chart…" autocomplete="off" />
-</div>
-<div id="clusters" class="clusters"></div>
-<div id="list" class="list"></div>
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-body">
-    <button class="close" id="close" aria-label="Close">✕</button>
+    <button class="close" id="close" aria-label="Close">\u2715</button>
     <div id="sheet-content"></div>
   </div>
 </div>
@@ -156,42 +114,15 @@
   var D = window.BOARD_DATA;
   if (!D) { document.body.innerHTML = "<p style='padding:20px'>Data missing.</p>"; return; }
   var EXTRA = {
-    satanism: {
-      title: "Baal, Moloch, Canaan",
-      body: "Baal was a Northwest Semitic title for storm and fertility gods; the Hebrew Bible treats Baal worship as the chief rival to Yahwism in Canaan. Moloch (Molech) is named in Leviticus 18:21 and 20:2\u20135 in bans on passing children through fire. Scholars disagree whether Moloch was a distinct deity or a term for a sacrificial rite. Archaeology has not confirmed a widespread Canaanite cult under that exact name. Later Christian and occult writers collapsed Baal, Moloch and Babylon into a single 'pagan devil' archetype. Modern conspiracy material claims these rites continue in secret; that claim is interpretive, not sourced in primary texts."
-    },
-    bohemian: {
-      title: "Owl and Moloch claims",
-      body: "Bohemian Grove's owl shrine and the annual Cremation of Care are documented; the 2000 Alex Jones footage made the rite public. Conspiracy writers equate the owl with Moloch or Canaanite sacrifice. The club describes the ceremony as symbolic. No public evidence supports literal child sacrifice at the Grove."
-    },
-    solomon: {
-      title: "Temple, Canaan and later use",
-      body: "The Hebrew Bible places Solomon's Temple in Jerusalem after the Israelite settlement of Canaan. The scale of the United Monarchy is debated archaeologically. Freemasonry later adopted the Temple pillars Boaz and Jachin. Some conspiracy narratives claim the site preserved Canaanite or Babylonian rites; these are modern overlays on sparse evidence."
-    },
-    maya: {
-      title: "Sacrifice parallels",
-      body: "Aztec sources and Spanish accounts describe large-scale human sacrifice, including heart extraction. Maya evidence is more mixed. Writers sometimes draw lines between Mesoamerican rites, biblical Moloch prohibitions and modern elite claims. The ancient practices are documented; the modern continuity is not."
-    },
-    pizzagate: {
-      title: "Adrenochrome",
-      body: "Adrenochrome is a real oxidation product of adrenaline, studied in the mid-20th century. The claim that elites harvest it from children for a drug or ritual effect is a modern internet theory with no supporting medical or law-enforcement evidence. It frequently appears with Pizzagate and QAnon material and recycles older blood-libel motifs. Treat it as a claim."
-    },
-    qanon: {
-      title: "Religious framing",
-      body: "QAnon uses Christian end-times language and sometimes equates opponents with satanic or Moloch worship. These are interpretive frames, not historical findings. Core predictions have not held."
-    },
-    khazarian: {
-      title: "Khazars and Israel claims",
-      body: "Medieval sources report that the Khazar elite converted to Judaism. The extent and genetic legacy are debated. 'Khazar Mafia' claims that modern Israel or Jewish institutions are secretly Khazar are not supported by mainstream history or genetics and often recast older antisemitic tropes."
-    },
-    protocols: {
-      title: "Documented forgery",
-      body: "The Protocols of the Elders of Zion is a forgery, largely plagiarised from an 1864 French satire, exposed in 1921. Later material sometimes cites it anyway. It is not evidence of a real plot."
-    },
-    crowley: {
-      title: "Do what thou wilt",
-      body: "Crowley's Thelema and the phrase 'Do what thou wilt' are documented. Conspiracy writers sometimes link him to Baal, Moloch or elite ritual circles. His writings are public; claims of ongoing secret networks built on them are speculative."
-    }
+    satanism: { title: "Baal, Moloch, Canaan", body: "Baal was a Northwest Semitic title for storm and fertility gods; the Hebrew Bible treats Baal worship as the chief rival to Yahwism in Canaan. Moloch (Molech) is named in Leviticus 18:21 and 20:2\u20135 in bans on passing children through fire. Scholars disagree whether Moloch was a distinct deity or a term for a sacrificial rite. Archaeology has not confirmed a widespread Canaanite cult under that exact name. Later Christian and occult writers collapsed Baal, Moloch and Babylon into a single pagan devil archetype. Modern conspiracy material claims these rites continue in secret; that claim is interpretive, not sourced in primary texts." },
+    bohemian: { title: "Owl and Moloch claims", body: "Bohemian Grove's owl shrine and the annual Cremation of Care are documented; the 2000 Alex Jones footage made the rite public. Conspiracy writers equate the owl with Moloch or Canaanite sacrifice. The club describes the ceremony as symbolic. No public evidence supports literal child sacrifice at the Grove." },
+    solomon: { title: "Temple, Canaan and later use", body: "The Hebrew Bible places Solomon's Temple in Jerusalem after the Israelite settlement of Canaan. The scale of the United Monarchy is debated archaeologically. Freemasonry later adopted the Temple pillars Boaz and Jachin. Some conspiracy narratives claim the site preserved Canaanite or Babylonian rites; these are modern overlays on sparse evidence." },
+    maya: { title: "Sacrifice parallels", body: "Aztec sources and Spanish accounts describe large-scale human sacrifice, including heart extraction. Maya evidence is more mixed. Writers sometimes draw lines between Mesoamerican rites, biblical Moloch prohibitions and modern elite claims. The ancient practices are documented; the modern continuity is not." },
+    pizzagate: { title: "Adrenochrome", body: "Adrenochrome is a real oxidation product of adrenaline, studied in the mid-20th century. The claim that elites harvest it from children for a drug or ritual effect is a modern internet theory with no supporting medical or law-enforcement evidence. It frequently appears with Pizzagate and QAnon material and recycles older blood-libel motifs. Treat it as a claim." },
+    qanon: { title: "Religious framing", body: "QAnon uses Christian end-times language and sometimes equates opponents with satanic or Moloch worship. These are interpretive frames, not historical findings. Core predictions have not held." },
+    khazarian: { title: "Khazars and Israel claims", body: "Medieval sources report that the Khazar elite converted to Judaism. The extent and genetic legacy are debated. Khazar Mafia claims that modern Israel or Jewish institutions are secretly Khazar are not supported by mainstream history or genetics and often recast older antisemitic tropes." },
+    protocols: { title: "Documented forgery", body: "The Protocols of the Elders of Zion is a forgery, largely plagiarised from an 1864 French satire, exposed in 1921. Later material sometimes cites it anyway. It is not evidence of a real plot." },
+    crowley: { title: "Do what thou wilt", body: "Crowley's Thelema and the phrase Do what thou wilt are documented. Conspiracy writers sometimes link him to Baal, Moloch or elite ritual circles. His writings are public; claims of ongoing secret networks built on them are speculative." }
   };
   var clusters = D.clusters.slice().sort(function (a, b) { return a.order - b.order; });
   var clusterMap = {};
@@ -205,43 +136,57 @@
     adj[e[1]].push(e[0]);
     reasons[[e[0], e[1]].sort().join("|")] = e[2] || "";
   });
-  var active = null, query = "";
-  var listEl = document.getElementById("list");
-  var chipsEl = document.getElementById("clusters");
+  var landing = document.getElementById("landing");
+  var clusterView = document.getElementById("cluster-view");
+  var grid = document.getElementById("grid");
+  var searchResults = document.getElementById("search-results");
+  var topicsEl = document.getElementById("topics");
   var searchEl = document.getElementById("search");
   var sheet = document.getElementById("sheet");
   var sheetContent = document.getElementById("sheet-content");
+  var currentCluster = null;
   function esc(s) {
     return String(s || "").replace(/[&<>"]/g, function (ch) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
     });
   }
-  function renderChips() {
-    var html = '<button class="chip" data-id="" aria-pressed="' + (active === null ? "true" : "false") + '">All</button>';
-    clusters.forEach(function (c) {
-      html += '<button class="chip" data-id="' + c.id + '" style="--c:' + c.color + '" aria-pressed="' + (active === c.id ? "true" : "false") + '"><span class="dot"></span>' + esc(c.short) + '</button>';
-    });
-    chipsEl.innerHTML = html;
-  }
-  function matches(n) {
-    if (active && n.zone !== active) return false;
-    if (!query) return true;
-    var blob = (n.title + " " + (n.sub || "") + " " + (n.context || "")).toLowerCase();
-    return blob.indexOf(query) !== -1;
-  }
-  function renderList() {
-    var shown = nodes.filter(matches);
-    if (!shown.length) { listEl.innerHTML = '<div class="empty">Nothing matches.</div>'; return; }
+  function renderLanding() {
     var html = "";
-    shown.forEach(function (n) {
-      var c = clusterMap[n.zone];
-      var deg = (adj[n.id] || []).length;
-      html += '<button class="item" data-id="' + n.id + '" style="--c:' + (c ? c.color : "#666") + '">' +
-        '<div class="title">' + esc(n.title) + '</div>' +
-        (n.sub ? '<div class="sub">' + esc(n.sub) + '</div>' : '') +
-        '<div class="meta">' + esc(c ? c.short : n.zone) + ' \u00b7 ' + deg + ' link' + (deg === 1 ? '' : 's') + '</div></button>';
+    clusters.forEach(function (c) {
+      html += '<button class="cluster-card" data-id="' + c.id + '" style="--c:' + c.color + '">' +
+        '<div class="count">' + c.count + '</div>' +
+        '<div class="name">' + esc(c.short) + '</div>' +
+        '<div class="desc">' + esc(c.desc || "") + '</div></button>';
     });
-    listEl.innerHTML = html;
+    grid.innerHTML = html;
+  }
+  function showLanding() {
+    landing.style.display = "block";
+    clusterView.classList.remove("active");
+    currentCluster = null;
+    searchEl.value = "";
+    searchResults.innerHTML = "";
+    grid.style.display = "grid";
+  }
+  function showCluster(id) {
+    var c = clusterMap[id];
+    if (!c) return;
+    currentCluster = id;
+    landing.style.display = "none";
+    clusterView.classList.add("active");
+    document.getElementById("cv-title").textContent = c.label;
+    document.getElementById("cv-desc").textContent = c.desc || "";
+    var list = nodes.filter(function (n) { return n.zone === id; });
+    var html = "";
+    list.forEach(function (n) {
+      var deg = (adj[n.id] || []).length;
+      html += '<button class="topic" data-id="' + n.id + '" style="--c:' + c.color + '">' +
+        '<div class="t">' + esc(n.title) + '</div>' +
+        (n.sub ? '<div class="s">' + esc(n.sub) + '</div>' : '') +
+        '<div class="m">' + deg + ' connection' + (deg === 1 ? '' : 's') + '</div></button>';
+    });
+    topicsEl.innerHTML = html || '<div class="empty">No topics.</div>';
+    window.scrollTo(0, 0);
   }
   function openTopic(id) {
     var n = nodes.find(function (x) { return x.id === id; });
@@ -251,7 +196,7 @@
       var o = nodes.find(function (x) { return x.id === oid; });
       return o ? { id: oid, title: o.title, why: reasons[[id, oid].sort().join("|")] || "" } : null;
     }).filter(Boolean);
-    var html = '<span class="zone-pill" style="--c:' + (c ? c.color : "#fff") + '">' + esc(c ? c.label : n.zone) + '</span>' +
+    var html = '<span class="pill" style="--c:' + (c ? c.color : "#fff") + '">' + esc(c ? c.label : n.zone) + '</span>' +
       '<h2>' + esc(n.title) + '</h2>' +
       (n.context ? '<p class="context">' + esc(n.context) + '</p>' : '') +
       (n.weird ? '<div class="weird">' + esc(n.weird) + '</div>' : '');
@@ -259,16 +204,22 @@
       html += '<div class="extra"><strong>' + esc(EXTRA[id].title) + '</strong>' + esc(EXTRA[id].body) + '</div>';
     }
     if (n.religious && n.religious.length) {
-      html += '<div class="links-label">Religious & historical notes</div>';
+      html += '<div class="label">Religious & historical notes</div>';
       n.religious.forEach(function (r) {
         html += '<div class="extra"><strong>' + esc(r.tag) + '</strong>' + esc(r.note) + '</div>';
       });
     }
-    html += '<div class="links-label">Connections (' + links.length + ')</div>';
-    links.forEach(function (l) {
-      html += '<button class="link" data-id="' + l.id + '"><div>' + esc(l.title) + '</div>' +
-        (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + '</button>';
-    });
+    html += '<div class="label">Trails (' + links.length + ')</div>';
+    if (!links.length) {
+      html += '<div class="empty">No connections.</div>';
+    } else {
+      links.forEach(function (l) {
+        html += '<div class="trail" style="--c:' + (c ? c.color : "#7aa") + '">' +
+          '<div class="trail-line"></div>' +
+          '<button class="trail-body" data-id="' + l.id + '"><div>' + esc(l.title) + '</div>' +
+          (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + '</button></div>';
+      });
+    }
     html += '<p class="warn">Claims on this chart are for exploration. Check primary sources before treating any link as established.</p>';
     sheetContent.innerHTML = html;
     sheet.hidden = false;
@@ -280,28 +231,49 @@
     sheet.hidden = true;
     document.body.style.overflow = "";
   }
-  chipsEl.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    active = btn.dataset.id || null;
-    renderChips();
-    renderList();
+  function doSearch() {
+    var q = searchEl.value.trim().toLowerCase();
+    if (!q) {
+      searchResults.innerHTML = "";
+      grid.style.display = "grid";
+      return;
+    }
+    grid.style.display = "none";
+    var shown = nodes.filter(function (n) {
+      return (n.title + " " + (n.sub || "") + " " + (n.context || "")).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!shown.length) { searchResults.innerHTML = '<div class="empty">No matches.</div>'; return; }
+    var html = "";
+    shown.forEach(function (n) {
+      var c = clusterMap[n.zone];
+      var deg = (adj[n.id] || []).length;
+      html += '<button class="topic" data-id="' + n.id + '" style="--c:' + (c ? c.color : "#7aa") + '">' +
+        '<div class="t">' + esc(n.title) + '</div>' +
+        (n.sub ? '<div class="s">' + esc(n.sub) + '</div>' : '') +
+        '<div class="m">' + esc(c ? c.short : n.zone) + ' \u00b7 ' + deg + ' trails</div></button>';
+    });
+    searchResults.innerHTML = html;
+  }
+  grid.addEventListener("click", function (e) {
+    var card = e.target.closest(".cluster-card");
+    if (card) showCluster(card.dataset.id);
   });
-  listEl.addEventListener("click", function (e) {
-    var btn = e.target.closest(".item");
-    if (btn) openTopic(btn.dataset.id);
+  document.getElementById("back").addEventListener("click", showLanding);
+  topicsEl.addEventListener("click", function (e) {
+    var t = e.target.closest(".topic");
+    if (t) openTopic(t.dataset.id);
+  });
+  searchResults.addEventListener("click", function (e) {
+    var t = e.target.closest(".topic");
+    if (t) openTopic(t.dataset.id);
   });
   sheet.addEventListener("click", function (e) {
     if (e.target.id === "close" || e.target === sheet) closeSheet();
-    var link = e.target.closest(".link");
-    if (link) openTopic(link.dataset.id);
+    var tb = e.target.closest(".trail-body");
+    if (tb) openTopic(tb.dataset.id);
   });
-  searchEl.addEventListener("input", function () {
-    query = searchEl.value.trim().toLowerCase();
-    renderList();
-  });
-  renderChips();
-  renderList();
+  searchEl.addEventListener("input", doSearch);
+  renderLanding();
 })();
 </script>
 </body>
